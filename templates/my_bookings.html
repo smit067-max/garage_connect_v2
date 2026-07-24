@@ -87,7 +87,6 @@
                 </button>
                 <div id="review-form-{{ booking.id }}" class="review-form mt-3" style="display: none; background:#f8f9fa; border:1px solid #ddd; padding:20px; border-radius:8px;">
                     <form method="POST" action="{{ url_for('submit_review', booking_id=booking.id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="rating" id="rating-{{ booking.id }}" value="5">
                         
                         <div class="form-group mb-4 text-center">

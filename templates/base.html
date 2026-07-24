@@ -19,8 +19,8 @@
             <a href="{{ url_for('index') }}" class="nav-logo">
                 <i class="fas fa-car-side"></i> Garage<span>Connect</span>
             </a>
-            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
-                <span></span><span></span><span></span>
+            <button class="mobile-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
             </button>
             <ul class="nav-links" id="nav-links">
                 <li><a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Home</a></li>
@@ -54,12 +54,12 @@
     <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <div class="flash-container">
+            <div class="flash-toast-container">
                 {% for category, message in messages %}
                     <div class="flash-toast flash-{{ category }}">
                         <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'exclamation-triangle' if category == 'warning' else 'info-circle' }}"></i>
                         <span>{{ message }}</span>
-                        <button class="flash-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                        <button class="close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
                     </div>
                 {% endfor %}
             </div>
@@ -95,12 +95,12 @@
                 <div class="footer-links">
                     <h4>Contact</h4>
                     <a href="mailto:support@garageconnect.in"><i class="fas fa-envelope"></i> support@garageconnect.in</a>
-                    <a href="tel:+911800123456"><i class="fas fa-phone"></i> 1800-123-456</a>
-                    <a href="#"><i class="fas fa-map-marker-alt"></i> Gurugram, India</a>
+                    <a href="tel:+919975777957"><i class="fas fa-phone"></i> 9975777957</a>
+                    <a href="#"><i class="fas fa-map-marker-alt"></i> Pusad, India</a>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2025 GarageConnect. All rights reserved.</p>
+                <p>&copy; 2026 GarageConnect. All rights reserved.</p>
                 <div class="footer-social">
                     <a href="#"><i class="fab fa-facebook"></i></a>
                     <a href="#"><i class="fab fa-instagram"></i></a>

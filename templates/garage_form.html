@@ -5,7 +5,6 @@
     <h2>Register Your Garage</h2>
     <div class="card">
         <form action="{{ url_for('register_garage') }}" method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             
             <div class="form-group">
                 <label>Garage Name</label>

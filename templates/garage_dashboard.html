@@ -71,16 +71,13 @@
                 <div style="margin-top: 10px;">
                     {% if booking.status == 'Pending' %}
                     <form action="{{ url_for('accept_booking', id=booking.id) }}" method="POST" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-primary">Accept</button>
                     </form>
                     <form action="#" method="POST" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-danger">Reject</button>
                     </form>
                     {% elif booking.status == 'Accepted' %}
                     <form action="{{ url_for('start_booking', id=booking.id) }}" method="POST" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-primary">Start Work</button>
                     </form>
                     {% elif booking.status == 'In Progress' %}

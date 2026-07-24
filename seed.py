@@ -33,6 +33,30 @@ def seed_database():
         g1_inv.append(models.add_inventory_item(g1_id, f"Part G1-{i}", random.choice(categories), random.randint(5, 50), random.randint(200, 3000), 5))
         g2_inv.append(models.add_inventory_item(g2_id, f"Part G2-{i}", random.choice(categories), random.randint(5, 50), random.randint(200, 3000), 5))
 
+    # 4 Local Pusad Garages
+    pusad_services = ["Oil Change", "Brake Repair", "Engine Repair", "AC Repair", "Battery Replacement", "Tyre Replacement"]
+
+    pg1_id = models.create_garage(g1_owner_id, "Shrirampur Auto Garage",   "Near Shrirampur Naka",       "Pusad", "9975777957", pusad_services,                          "8 AM - 7 PM")
+    models.approve_garage(pg1_id)
+    pg1 = Garage.query.get(pg1_id); pg1.commission_rate = 0.15; db.session.commit()
+
+    pg2_id = models.create_garage(g2_owner_id, "BNCOE Motors",             "Near BNCOE College, Pusad",  "Pusad", "9975777957", pusad_services + ["Suspension Repair"],  "9 AM - 6 PM")
+    models.approve_garage(pg2_id)
+    pg2 = Garage.query.get(pg2_id); pg2.commission_rate = 0.12; db.session.commit()
+
+    pg3_id = models.create_garage(g1_owner_id, "Bus Stand Service Center", "Opp. Bus Stand, Pusad",      "Pusad", "9975777957", pusad_services + ["Body Repair"],       "8 AM - 8 PM")
+    models.approve_garage(pg3_id)
+    pg3 = Garage.query.get(pg3_id); pg3.commission_rate = 0.15; db.session.commit()
+
+    pg4_id = models.create_garage(g2_owner_id, "Ganpati Car Care",         "Near Ganpati Mandir, Pusad", "Pusad", "9975777957", pusad_services + ["Electrical Repair"], "9 AM - 7 PM")
+    models.approve_garage(pg4_id)
+    pg4 = Garage.query.get(pg4_id); pg4.commission_rate = 0.12; db.session.commit()
+
+    # Add inventory to Pusad garages
+    for pg_id in [pg1_id, pg2_id, pg3_id, pg4_id]:
+        for i in range(5):
+            models.add_inventory_item(pg_id, f"Part P{pg_id}-{i}", random.choice(categories), random.randint(5, 50), random.randint(200, 3000), 5)
+
     now = datetime.utcnow()
     customers = [cust1_id, cust2_id]
     garages   = [(g1_id, g1_inv), (g2_id, g2_inv)]

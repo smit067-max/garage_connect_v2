@@ -14,7 +14,6 @@
         </div>
 
         <form method="POST" action="{{ url_for('login') }}">
-            {{ csrf_token() if csrf_token else '<input type="hidden" name="csrf_token" value="">'|safe }}
             
             <div class="form-group" style="margin-bottom: 1.5rem;">
                 <label for="username" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Username</label>

@@ -20,7 +20,6 @@
     </div>
 
     <form action="{{ url_for('complete_booking', id=booking.id) }}" method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         
         <div class="card" style="margin-bottom: 20px;">
             <h3>Select Parts Used</h3>

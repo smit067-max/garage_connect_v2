@@ -51,11 +51,9 @@
                     <td>{{ garage.created_at.strftime('%Y-%m-%d') }}</td>
                     <td>
                         <form action="{{ url_for('approve_garage', garage_id=garage.id) }}" method="POST" style="display:inline;">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn-primary" style="padding: 2px 10px;">Approve</button>
                         </form>
                         <form action="{{ url_for('reject_garage', garage_id=garage.id) }}" method="POST" style="display:inline;">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn-danger" style="padding: 2px 10px;">Reject</button>
                         </form>
                     </td>

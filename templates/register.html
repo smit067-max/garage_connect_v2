@@ -14,7 +14,6 @@
         </div>
 
         <form method="POST" action="{{ url_for('register') }}">
-            {{ csrf_token() if csrf_token else '<input type="hidden" name="csrf_token" value="">'|safe }}
             
             <!-- Role Selector Pill -->
             <div style="display: flex; background: rgba(0,0,0,0.3); border-radius: 2rem; padding: 0.25rem; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.1);">

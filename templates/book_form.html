@@ -13,7 +13,6 @@
         <!-- LEFT COLUMN - Booking Form -->
         <div class="card p-5">
             <form method="POST" action="{{ url_for('book_repair', garage_id=garage.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 
                 <h3 class="mb-4" style="border-bottom: 1px solid #eee; padding-bottom: 10px;">Vehicle Information</h3>
                 
@@ -176,8 +175,7 @@
             fetch("{{ url_for('api_diagnose') }}", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": "{{ csrf_token() }}"
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify({ description: text })
             })

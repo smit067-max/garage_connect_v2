@@ -19,7 +19,7 @@ app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'postgres
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
-csrf = CSRFProtect(app)
+# csrf = CSRFProtect(app)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -399,7 +399,6 @@ def reject_garage(garage_id):
 
 # ── API ROUTES ────────────────────────────────────────────────────────────────
 @app.route('/api/diagnose', methods=['POST'])
-@csrf.exempt
 def api_diagnose():
     data   = request.get_json()
     text   = data.get('text', '')
