@@ -56,8 +56,8 @@
                 <span class="badge-ghost px-2 py-1" style="border: 1px solid #dee2e6; border-radius: 4px;">Commission: {{ garage.commission_rate|default('10%') }}</span>
             </div>
             <div class="flex-between mt-auto" style="display: flex; gap: 10px;">
-                <a href="{{ url_for('garage_detail', id=garage._id) }}" class="btn-secondary" style="flex: 1; text-align: center;">View Details</a>
-                <a href="{{ url_for('book_repair', garage_id=garage._id) }}" class="btn-primary" style="flex: 1; text-align: center;">Book Now</a>
+                <a href="{{ url_for('garage_detail', id=garage.id) }}" class="btn-secondary" style="flex: 1; text-align: center;">View Details</a>
+                <a href="{{ url_for('book_repair', garage_id=garage.id) }}" class="btn-primary" style="flex: 1; text-align: center;">Book Now</a>
             </div>
         </div>
         {% endfor %}

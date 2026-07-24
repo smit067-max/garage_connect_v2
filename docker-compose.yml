@@ -1,26 +1,22 @@
-# GarageConnect v2 — Local Development with Docker Compose
-# Usage: docker compose up -d
-# Access: http://localhost:5000
-
 services:
-  # MongoDB Database
-  mongo:
-    image: mongo:7.0
-    container_name: gc_mongo
+  db:
+    image: postgres:16-alpine
+    container_name: gc_postgres
     restart: unless-stopped
     ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
+      - "5432:5432"
     environment:
-      MONGO_INITDB_DATABASE: garage_connect
+      POSTGRES_DB: garage_connect
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # Flask Web Application
   web:
     build: .
     container_name: gc_web
@@ -28,15 +24,15 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - MONGODB_URI=mongodb://mongo:27017/garage_connect
+      - DATABASE_URL=postgresql://postgres:password@db:5432/garage_connect
       - SECRET_KEY=dev-secret-key-change-in-production
       - FLASK_ENV=development
     depends_on:
-      mongo:
+      db:
         condition: service_healthy
     volumes:
-      - .:/app  # Live reload during development
+      - .:/app
 
 volumes:
-  mongo_data:
-    name: gc_mongo_data
+  postgres_data:
+    name: gc_postgres_data

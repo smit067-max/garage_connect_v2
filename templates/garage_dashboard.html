@@ -62,7 +62,7 @@
         {% if bookings %}
             {% for booking in bookings %}
             <div class="booking-card card">
-                <h4>{{ booking.customer_name }} - {{ booking.vehicle.make }} {{ booking.vehicle.model }} ({{ booking.vehicle.year }})</h4>
+                <h4>{{ booking.customer_name }} - {{ booking.make }} {{ booking.model }} ({{ booking.year }})</h4>
                 <p><strong>Service:</strong> {{ booking.service_type }}</p>
                 <p><strong>Problem:</strong> {{ booking.problem_description|truncate(50) }}</p>
                 <p><strong>Date:</strong> {{ booking.scheduled_date }}</p>
@@ -70,7 +70,7 @@
 
                 <div style="margin-top: 10px;">
                     {% if booking.status == 'Pending' %}
-                    <form action="{{ url_for('accept_booking', id=booking._id) }}" method="POST" style="display:inline;">
+                    <form action="{{ url_for('accept_booking', id=booking.id) }}" method="POST" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-primary">Accept</button>
                     </form>
@@ -79,12 +79,12 @@
                         <button type="submit" class="btn-danger">Reject</button>
                     </form>
                     {% elif booking.status == 'Accepted' %}
-                    <form action="{{ url_for('start_booking', id=booking._id) }}" method="POST" style="display:inline;">
+                    <form action="{{ url_for('start_booking', id=booking.id) }}" method="POST" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-primary">Start Work</button>
                     </form>
                     {% elif booking.status == 'In Progress' %}
-                    <a href="{{ url_for('complete_booking', id=booking._id) }}" class="btn-primary">Complete Job</a>
+                    <a href="{{ url_for('complete_booking', id=booking.id) }}" class="btn-primary">Complete Job</a>
                     {% elif booking.status == 'Completed' %}
                     <p><strong>Price:</strong> &#8377;{{ booking.total_price }}</p>
                     {% endif %}

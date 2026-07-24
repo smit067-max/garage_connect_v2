@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
-{% block title %}Complete Job #{{ booking._id|string|truncate(8, true, '') }}{% endblock %}
+{% block title %}Complete Job #{{ booking.id }}{% endblock %}
 {% block content %}
 <div class="container">
-    <h2>Complete Job #{{ booking._id|string|truncate(8, true, '') }}</h2>
+    <h2>Complete Job #{{ booking.id }}</h2>
     
     <div class="card" style="margin-bottom: 20px;">
         <h3>Job Summary</h3>
-        <p><strong>Customer:</strong> {{ booking.customer.name }}</p>
-        <p><strong>Vehicle:</strong> {{ booking.vehicle.make }} {{ booking.vehicle.model }} ({{ booking.vehicle.year }})</p>
+        <p><strong>Customer:</strong> {{ booking.customer.full_name or booking.customer.username }}</p>
+        <p><strong>Vehicle:</strong> {{ booking.make }} {{ booking.model }} ({{ booking.year }})</p>
         <p><strong>Service:</strong> {{ booking.service_type }}</p>
         <p><strong>Problem:</strong> {{ booking.problem_description }}</p>
         {% if booking.ai_diagnosis %}
@@ -19,7 +19,7 @@
         {% endif %}
     </div>
 
-    <form action="{{ url_for('complete_booking', id=booking._id) }}" method="POST">
+    <form action="{{ url_for('complete_booking', id=booking.id) }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         
         <div class="card" style="margin-bottom: 20px;">
@@ -28,10 +28,10 @@
                 {% for item in inventory_items %}
                 <div class="form-group" data-price="{{ item.unit_price }}" style="display: flex; align-items: center; gap: 10px;">
                     <label style="flex: 1;">
-                        <input type="checkbox" name="parts[]" value="{{ item._id }}" class="part-checkbox">
+                        <input type="checkbox" name="part_id[]" value="{{ item.id }}" class="part-checkbox">
                         {{ item.name }} (Available: {{ item.quantity }}) - &#8377;{{ item.unit_price }}
                     </label>
-                    <input type="number" name="quantities[]" min="1" max="{{ item.quantity }}" class="form-control part-quantity" style="width: 100px; display: none;" placeholder="Qty">
+                    <input type="number" name="quantity[]" min="1" max="{{ item.quantity }}" class="form-control part-quantity" style="width: 100px; display: none;" placeholder="Qty">
                 </div>
                 {% endfor %}
             {% else %}
@@ -59,7 +59,7 @@
             <div class="form-group">
                 <label>Commission Amount (&#8377;)</label>
                 <input type="text" id="commission-amount" class="form-control" readonly value="0">
-                <small class="form-text text-muted">Commission rate is {{ (garage.commission_rate * 100)|round(2) }}%</small>
+                <small class="form-text text-muted">Commission rate is {{ (garage.commission_rate * 100)|round(2) if garage else 15 }}%</small>
             </div>
             
             <button type="submit" class="btn-primary">Mark as Completed</button>

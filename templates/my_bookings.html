@@ -34,7 +34,7 @@
                     <p class="mb-2 text-muted"><i class="fa fa-calendar-alt" style="width: 25px;"></i> Scheduled: <strong style="color: #333;">{{ booking.scheduled_date }}</strong></p>
                 </div>
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
-                    <p class="mb-2"><strong>Garage:</strong> <a href="{{ url_for('garage_detail', id=booking.garage._id) }}" style="text-decoration: none;">{{ booking.garage.name }}</a></p>
+                    <p class="mb-2"><strong>Garage:</strong> <a href="{{ url_for('garage_detail', id=booking.garage.id) }}" style="text-decoration: none;">{{ booking.garage.name }}</a></p>
                     <p class="mb-0 text-muted text-sm"><i class="fa fa-map-marker-alt"></i> {{ booking.garage.address }}, {{ booking.garage.city }}</p>
                 </div>
             </div>
@@ -82,17 +82,17 @@
                     <p class="mb-0 text-muted" style="font-style: italic;">"{{ booking.review.comment }}"</p>
                 </div>
                 {% else %}
-                <button class="btn-ghost toggle-review-btn" onclick="toggleReviewForm('review-form-{{ booking._id }}')" style="background: none; border: 1px solid #007bff; color: #007bff; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%;">
+                <button class="btn-ghost toggle-review-btn" onclick="toggleReviewForm('review-form-{{ booking.id }}')" style="background: none; border: 1px solid #007bff; color: #007bff; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%;">
                     ⭐ Rate This Service
                 </button>
-                <div id="review-form-{{ booking._id }}" class="review-form mt-3" style="display: none; background:#f8f9fa; border:1px solid #ddd; padding:20px; border-radius:8px;">
-                    <form method="POST" action="{{ url_for('submit_review', booking_id=booking._id) }}">
+                <div id="review-form-{{ booking.id }}" class="review-form mt-3" style="display: none; background:#f8f9fa; border:1px solid #ddd; padding:20px; border-radius:8px;">
+                    <form method="POST" action="{{ url_for('submit_review', booking_id=booking.id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="hidden" name="rating" id="rating-{{ booking._id }}" value="5">
+                        <input type="hidden" name="rating" id="rating-{{ booking.id }}" value="5">
                         
                         <div class="form-group mb-4 text-center">
                             <label class="d-block mb-2 font-weight-bold">How was your experience?</label>
-                            <div class="star-selector" data-target="rating-{{ booking._id }}" style="font-size: 2.5rem; cursor: pointer; color: #ffc107; display: inline-block;">
+                            <div class="star-selector" data-target="rating-{{ booking.id }}" style="font-size: 2.5rem; cursor: pointer; color: #ffc107; display: inline-block;">
                                 <span data-value="1">★</span>
                                 <span data-value="2">★</span>
                                 <span data-value="3">★</span>
@@ -106,7 +106,7 @@
                         </div>
                         
                         <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                            <button type="button" class="btn-ghost" onclick="toggleReviewForm('review-form-{{ booking._id }}')" style="padding: 8px 15px; border: none; background: none; color: #6c757d; cursor: pointer;">Cancel</button>
+                            <button type="button" class="btn-ghost" onclick="toggleReviewForm('review-form-{{ booking.id }}')"  style="padding: 8px 15px; border: none; background: none; color: #6c757d; cursor: pointer;">Cancel</button>
                             <button type="submit" class="btn-primary" style="padding: 8px 20px;">Submit Review</button>
                         </div>
                     </form>
