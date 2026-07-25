@@ -2,44 +2,47 @@
 {% block title %}Analytics Dashboard - {{ garage.name }}{% endblock %}
 {% block content %}
 <div class="container">
-    <h2>Analytics Dashboard - {{ garage.name }}</h2>
-
-    <div class="period-filter" style="position: sticky; top: 0; background: white; padding: 10px 0; z-index: 100;">
-        <button class="period-btn btn-secondary active" data-period="30d">Last 30 Days</button>
-        <button class="period-btn btn-secondary" data-period="3m">3 Months</button>
-        <button class="period-btn btn-secondary" data-period="1y">1 Year</button>
-        <button class="period-btn btn-secondary" data-period="5y">5 Years</button>
+    <div class="page-header">
+        <h2>Analytics Dashboard – {{ garage.name }}</h2>
+        <div class="page-actions">
+            <div class="period-filter" style="display: flex; gap: 10px; margin: 0; flex-wrap: wrap;">
+        <button class="period-btn btn-primary active" data-period="month">Last 30 Days</button>
+        <button class="period-btn btn-secondary" data-period="3months">3 Months</button>
+        <button class="period-btn btn-secondary" data-period="year">1 Year</button>
+        <button class="period-btn btn-secondary" data-period="5years">5 Years</button>
         <button class="period-btn btn-secondary" data-period="all">All Time</button>
+            </div>
+        </div>
     </div>
 
     <div class="analytics-grid grid-3">
         <div class="kpi-card" id="kpi-revenue">
-            <i class="fa fa-rupee-sign"></i>
+            <span style="font-size:1.5rem;">₹</span>
             <span class="kpi-value">0</span>
             <span class="kpi-label">Total Revenue</span>
         </div>
         <div class="kpi-card" id="kpi-profit">
-            <i class="fa fa-chart-line"></i>
+            <span style="font-size:1.5rem;">📈</span>
             <span class="kpi-value">0</span>
             <span class="kpi-label">Total Profit</span>
         </div>
         <div class="kpi-card" id="kpi-jobs">
-            <i class="fa fa-check-double"></i>
+            <span style="font-size:1.5rem;">✅</span>
             <span class="kpi-value">0</span>
             <span class="kpi-label">Jobs Completed</span>
         </div>
-        <div class="kpi-card" id="kpi-avg-value">
-            <i class="fa fa-calculator"></i>
+        <div class="kpi-card" id="kpi-avg-job">
+            <span style="font-size:1.5rem;">🧮</span>
             <span class="kpi-value">0</span>
             <span class="kpi-label">Avg Job Value</span>
         </div>
         <div class="kpi-card" id="kpi-repeat">
-            <i class="fa fa-users"></i>
+            <span style="font-size:1.5rem;">👥</span>
             <span class="kpi-value">0</span>
             <span class="kpi-label">Repeat Customers</span>
         </div>
         <div class="kpi-card" id="kpi-rating">
-            <i class="fa fa-star"></i>
+            <span style="font-size:1.5rem;">⭐</span>
             <span class="kpi-value">0</span>
             <span class="kpi-label">Avg Rating</span>
         </div>
@@ -48,35 +51,35 @@
     <div class="grid-2" style="margin-top: 20px;">
         <div class="chart-container card">
             <h3>Revenue Trend</h3>
-            <canvas id="revenueChart"></canvas>
+            <canvas id="revenue-trend-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Profit vs Revenue</h3>
-            <canvas id="profitChart"></canvas>
+            <canvas id="profit-revenue-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Jobs by Service</h3>
-            <canvas id="serviceChart"></canvas>
+            <canvas id="service-breakdown-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Revenue by Service</h3>
-            <canvas id="serviceRevenueChart"></canvas>
+            <canvas id="revenue-service-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Monthly Comparison</h3>
-            <canvas id="comparisonChart"></canvas>
+            <canvas id="monthly-comparison-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Customer Stats</h3>
-            <canvas id="customerChart"></canvas>
+            <canvas id="customer-stats-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Parts Usage</h3>
-            <canvas id="partsChart"></canvas>
+            <canvas id="parts-usage-chart"></canvas>
         </div>
         <div class="chart-container card">
             <h3>Peak Days</h3>
-            <canvas id="peakDaysChart"></canvas>
+            <canvas id="peak-days-chart"></canvas>
         </div>
     </div>
 </div>

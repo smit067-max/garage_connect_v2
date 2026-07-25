@@ -2,7 +2,9 @@
 {% block title %}Register Your Garage{% endblock %}
 {% block content %}
 <div class="container">
-    <h2>Register Your Garage</h2>
+    <div class="page-header">
+        <h2>Register Your Garage</h2>
+    </div>
     <div class="card">
         <form action="{{ url_for('register_garage') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -68,7 +70,7 @@
                 </div>
             </div>
             
-            <button type="submit" class="btn-primary">Submit for Approval</button>
+            <button type="submit" class="btn btn-primary btn-full">Submit for Approval</button>
             <p class="form-text text-muted" style="margin-top: 10px;">Note: Your garage will be reviewed by admin before appearing on the platform.</p>
         </form>
     </div>

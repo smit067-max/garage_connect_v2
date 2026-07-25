@@ -145,7 +145,12 @@ def book_repair(garage_id):
         
     if request.method == 'POST':
         service_type = request.form.get('service_type')
-        vehicle_info = request.form.get('vehicle_info')
+        vehicle_info = {
+            'make': request.form.get('make', ''),
+            'model': request.form.get('model', ''),
+            'year': request.form.get('year', ''),
+            'reg_number': request.form.get('reg_number', '')
+        }
         problem_description = request.form.get('problem_description')
         scheduled_date = request.form.get('scheduled_date')
         
@@ -154,7 +159,7 @@ def book_repair(garage_id):
         flash("Booking created successfully.", "success")
         return redirect(url_for('my_bookings'))
         
-    return render_template('book_repair.html', garage=garage, services=garage.get('services', []))
+    return render_template('book_form.html', garage=garage, services=garage.get('services', []))
 
 @app.route('/my-bookings')
 @login_required
@@ -226,13 +231,19 @@ def start_booking(id):
 @role_required('garage_owner')
 def complete_booking(id):
     booking = mongo.db.bookings.find_one({"_id": ObjectId(id)})
+    if not booking:
+        flash("Booking not found.", "error")
+        return redirect(url_for('garage_dashboard'))
+
+    customer = models.find_user_by_id(mongo.db, booking.get('customer_id'))
+    booking['customer_name'] = customer.get('full_name') if customer and customer.get('full_name') else customer.get('username') if customer else 'Customer'
     garage = models.find_garage_by_owner(mongo.db, current_user.id)
     inventory_items = models.get_inventory(mongo.db, garage['_id'])
     
     if request.method == 'POST':
         labour_price = float(request.form.get('labour_price', 0))
-        part_ids = request.form.getlist('part_id[]')
-        quantities = request.form.getlist('quantity[]')
+        part_ids = request.form.getlist('parts[]')
+        quantities = request.form.getlist('quantities[]')
         
         parts_used = []
         for pid, qty in zip(part_ids, quantities):
@@ -243,7 +254,7 @@ def complete_booking(id):
         flash("Booking completed.", "success")
         return redirect(url_for('garage_dashboard'))
         
-    return render_template('complete_booking.html', booking=booking, inventory_items=inventory_items)
+    return render_template('complete_job.html', booking=booking, inventory_items=inventory_items, garage=garage)
 
 @app.route('/register-garage', methods=['GET', 'POST'])
 @login_required
@@ -261,7 +272,7 @@ def register_garage():
         flash("Garage registered and pending approval.", "success")
         return redirect(url_for('garage_dashboard'))
         
-    return render_template('register_garage.html')
+    return render_template('garage_form.html')
 
 @app.route('/inventory')
 @login_required
@@ -279,15 +290,23 @@ def add_part():
     if request.method == 'POST':
         name = request.form.get('name')
         category = request.form.get('category')
-        quantity = int(request.form.get('quantity'))
-        unit_price = float(request.form.get('unit_price'))
-        low_stock_threshold = int(request.form.get('low_stock_threshold'))
+        quantity_str = request.form.get('quantity')
+        unit_price_str = request.form.get('unit_price')
+        threshold_str = request.form.get('low_stock_threshold') or request.form.get('threshold')
+
+        try:
+            quantity = int(quantity_str)
+            unit_price = float(unit_price_str)
+            low_stock_threshold = int(threshold_str)
+        except (TypeError, ValueError):
+            flash("Please fill all inventory fields correctly.", "danger")
+            return redirect(url_for('add_part'))
         
         models.add_inventory_item(mongo.db, garage['_id'], name, category, quantity, unit_price, low_stock_threshold)
         flash("Item added.", "success")
         return redirect(url_for('inventory'))
         
-    return render_template('add_part.html')
+    return render_template('part_form.html')
 
 @app.route('/inventory/<id>/restock', methods=['POST'])
 @login_required
@@ -317,6 +336,11 @@ def admin_dashboard():
     recent_bookings = list(mongo.db.bookings.find().sort("created_at", -1).limit(10))
     low_stock_all = models.get_low_stock_items(mongo.db)
     
+    # Hydrate garage owner names for admin display
+    for garage in pending_garages + approved_garages:
+        owner = models.find_user_by_id(mongo.db, garage.get('owner_id'))
+        garage['owner_name'] = owner.get('full_name') if owner and owner.get('full_name') else owner.get('username') if owner else 'Unknown'
+
     pipeline = [{"$match": {"status": "Completed"}}, {"$group": {"_id": None, "total": {"$sum": "$commission_amount"}}}]
     total_comm_res = list(mongo.db.bookings.aggregate(pipeline))
     total_commission = total_comm_res[0]['total'] if total_comm_res else 0

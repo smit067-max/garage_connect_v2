@@ -6,8 +6,8 @@
     
     <div class="card" style="margin-bottom: 20px;">
         <h3>Job Summary</h3>
-        <p><strong>Customer:</strong> {{ booking.customer.name }}</p>
-        <p><strong>Vehicle:</strong> {{ booking.vehicle.make }} {{ booking.vehicle.model }} ({{ booking.vehicle.year }})</p>
+        <p><strong>Customer:</strong> {{ booking.customer_name or 'Customer' }}</p>
+        <p><strong>Vehicle:</strong> {{ booking.vehicle_info.make }} {{ booking.vehicle_info.model }} ({{ booking.vehicle_info.year }})</p>
         <p><strong>Service:</strong> {{ booking.service_type }}</p>
         <p><strong>Problem:</strong> {{ booking.problem_description }}</p>
         {% if booking.ai_diagnosis %}
@@ -62,7 +62,7 @@
                 <small class="form-text text-muted">Commission rate is {{ (garage.commission_rate * 100)|round(2) }}%</small>
             </div>
             
-            <button type="submit" class="btn-primary">Mark as Completed</button>
+            <button type="submit" class="btn btn-primary">Mark as Completed</button>
         </div>
     </form>
 </div>

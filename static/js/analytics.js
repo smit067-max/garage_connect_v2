@@ -49,23 +49,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchAndRender(period) {
         try {
-            // In a real app, this would be: 
-            // const response = await fetch(`/api/garage/analytics?period=${period}`);
-            // const data = await response.json();
-            
-            // Mock data for demonstration purposes
-            const data = getMockData(period);
-            
-            renderKPIs(data.kpis);
-            renderRevenueTrend(data.revenue_trend);
-            renderProfitVsRevenue(data.revenue_trend);
-            renderServiceBreakdown(data.service_breakdown);
-            renderRevenueByService(data.service_breakdown);
-            renderMonthlyComparison(data.monthly_comparison);
-            renderCustomerStats(data.customer_stats);
-            renderPartsUsage(data.parts_usage);
-            renderPeakDays(data.peak_days);
-            
+            const response = await fetch(`/api/garage/analytics?period=${period}`);
+            if (!response.ok) throw new Error('API Error');
+            const raw = await response.json();
+
+            // KPIs
+            const kpis = {
+                revenue: raw.kpi.total_revenue || 0,
+                profit: raw.kpi.total_profit || 0,
+                jobs: raw.kpi.jobs_completed || 0
+            };
+            renderKPIs(kpis);
+
+            // Update extra KPI cards
+            const avgJobEl = document.getElementById('kpi-avg-job');
+            if (avgJobEl) avgJobEl.innerText = '₹' + Math.round(raw.kpi.avg_job_value || 0).toLocaleString();
+            const repeatEl = document.getElementById('kpi-repeat');
+            if (repeatEl) repeatEl.innerText = Math.round(raw.kpi.repeat_customer_pct || 0) + '%';
+            const ratingEl = document.getElementById('kpi-rating');
+            if (ratingEl) ratingEl.innerText = (raw.kpi.avg_rating || 0).toFixed(1);
+
+            // Revenue Trend
+            const revTrend = raw.revenue_trend || [];
+            const trendData = {
+                labels: revTrend.map(r => r.month),
+                revenue: revTrend.map(r => r.revenue),
+                profit: revTrend.map(r => r.profit)
+            };
+            renderRevenueTrend(trendData);
+            renderProfitVsRevenue(trendData);
+
+            // Service Breakdown
+            const svcBreakdown = raw.service_breakdown || [];
+            const svcData = {
+                labels: svcBreakdown.map(s => s.service),
+                counts: svcBreakdown.map(s => s.count),
+                revenue: svcBreakdown.map(s => s.revenue)
+            };
+            renderServiceBreakdown(svcData);
+            renderRevenueByService(svcData);
+
+            // Customer Stats
+            const custStats = raw.customer_stats || [];
+            renderCustomerStats({
+                labels: custStats.map(c => c.month),
+                new: custStats.map(c => c.new),
+                returning: custStats.map(c => c.returning)
+            });
+
+            // Parts Usage
+            const partsUsage = raw.parts_usage || [];
+            renderPartsUsage({
+                labels: partsUsage.map(p => p.name),
+                values: partsUsage.map(p => p.total_quantity_used)
+            });
+
+            // Peak Days
+            const peakDays = raw.peak_days || [];
+            renderPeakDays({
+                values: peakDays.map(d => d.count)
+            });
+
+            // Monthly Comparison from trend data
+            if (revTrend.length >= 2) {
+                const last = revTrend.slice(-2);
+                renderMonthlyComparison({
+                    labels: [last[0].month, last[1].month],
+                    current: [last[1].revenue],
+                    previous: [last[0].revenue]
+                });
+            }
+
         } catch (error) {
             console.error('Error fetching analytics:', error);
         }
@@ -83,19 +137,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderKPIs(kpis) {
-        // Animate counter values
-        document.getElementById('kpi-revenue').setAttribute('data-value', kpis.revenue);
-        document.getElementById('kpi-profit').setAttribute('data-value', kpis.profit);
-        document.getElementById('kpi-jobs').setAttribute('data-value', kpis.jobs);
-        
-        // Trigger the counter animation from main.js (or implement simple version here)
-        const formatValue = (el, val, prefix='') => {
-            el.innerText = prefix + val.toLocaleString();
+        const setKPI = (id, val, prefix='') => {
+            const card = document.getElementById(id);
+            if (card) {
+                const valEl = card.querySelector('.kpi-value');
+                if (valEl) valEl.innerText = prefix + Math.round(val).toLocaleString();
+            }
         };
-        
-        formatValue(document.getElementById('kpi-revenue'), kpis.revenue, '₹');
-        formatValue(document.getElementById('kpi-profit'), kpis.profit, '₹');
-        formatValue(document.getElementById('kpi-jobs'), kpis.jobs, '');
+        setKPI('kpi-revenue', kpis.revenue, '₹');
+        setKPI('kpi-profit', kpis.profit, '₹');
+        setKPI('kpi-jobs', kpis.jobs, '');
     }
 
     function renderRevenueTrend(data) {
@@ -370,47 +421,5 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Mock Data Generator for demonstration
-    function getMockData(period) {
-        const labels = period === 'week' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] 
-                     : period === 'month' ? Array.from({length: 4}, (_, i) => `Week ${i+1}`)
-                     : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                     
-        const multiplier = period === 'week' ? 1 : period === 'month' ? 4 : 40;
-
-        return {
-            kpis: {
-                revenue: 45000 * multiplier,
-                profit: 12000 * multiplier,
-                jobs: 15 * multiplier
-            },
-            revenue_trend: {
-                labels,
-                revenue: labels.map(() => Math.floor(Math.random() * 10000 * multiplier) + 5000 * multiplier),
-                profit: labels.map(() => Math.floor(Math.random() * 3000 * multiplier) + 1000 * multiplier)
-            },
-            service_breakdown: {
-                labels: ['General Service', 'Denting/Painting', 'AC Service', 'Tyre/Wheel', 'Engine Repair'],
-                counts: [45, 25, 15, 10, 5],
-                revenue: [150000, 200000, 45000, 30000, 120000]
-            },
-            monthly_comparison: {
-                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                current: [45000, 52000, 48000, 61000],
-                previous: [40000, 42000, 45000, 49000]
-            },
-            customer_stats: {
-                labels,
-                new: labels.map(() => Math.floor(Math.random() * 10 * multiplier)),
-                returning: labels.map(() => Math.floor(Math.random() * 15 * multiplier))
-            },
-            parts_usage: {
-                labels: ['Engine Oil', 'Oil Filter', 'Brake Pads', 'Air Filter', 'Wiper Blades'],
-                values: [120, 115, 45, 80, 30]
-            },
-            peak_days: {
-                values: [12, 15, 18, 14, 25, 30, 22] // Sat usually busiest
-            }
-        };
-    }
+    // Mock data removed — now using real API
 });

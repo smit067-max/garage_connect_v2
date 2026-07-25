@@ -2,10 +2,12 @@
 {% block title %}Add New Part{% endblock %}
 {% block content %}
 <div class="container">
-    <div style="margin-bottom: 20px;">
-        <a href="{{ url_for('inventory') }}" class="btn-ghost">&larr; Back to Inventory</a>
+    <div class="page-header">
+        <div>
+            <a href="{{ url_for('inventory') }}" class="btn btn-ghost">&larr; Back to Inventory</a>
+            <h2>Add New Part</h2>
+        </div>
     </div>
-    <h2>Add New Part</h2>
     
     <div class="card">
         <form action="{{ url_for('add_part') }}" method="POST">
@@ -40,10 +42,10 @@
             
             <div class="form-group">
                 <label>Low Stock Threshold</label>
-                <input type="number" name="threshold" class="form-control" min="1" value="5" required>
+                <input type="number" name="low_stock_threshold" class="form-control" min="1" value="5" required>
             </div>
             
-            <button type="submit" class="btn-primary">Add Part</button>
+            <button type="submit" class="btn btn-primary">Add Part</button>
         </form>
     </div>
 </div>

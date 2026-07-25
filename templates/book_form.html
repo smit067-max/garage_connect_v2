@@ -75,7 +75,7 @@
                     <input type="date" name="scheduled_date" id="scheduled-date" class="form-control" style="width: 100%; padding: 10px;" required>
                 </div>
 
-                <button type="submit" class="btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem; font-weight: bold;">Confirm Booking</button>
+                <button type="submit" class="btn btn-primary btn-full btn-lg">Confirm Booking</button>
             </form>
         </div>
 
@@ -124,9 +124,7 @@
                         <div id="ai-keywords" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
                     </div>
 
-                    <button type="button" id="use-suggestion-btn" class="btn-secondary" style="width: 100%; padding: 12px; font-weight: bold; background: #f8f9fa; border: 2px solid #007bff; color: #007bff;">
-                        Use This Suggestion
-                    </button>
+                    <button type="button" id="use-suggestion-btn" class="btn btn-secondary btn-full">Use This Suggestion</button>
                 </div>
                 
                 <div class="mt-4 text-center border-top pt-3">
@@ -170,7 +168,7 @@
         document.getElementById('ai-default-state').style.display = 'none';
         document.getElementById('ai-loading-state').style.display = 'block';
         document.getElementById('ai-result-state').style.display = 'none';
-        document.querySelector('.ai-panel').style.boxShadow = '0 0 15px rgba(0,123,255,0.2)';
+        document.querySelector('.ai-panel').style.boxShadow = '0 0 15px rgba(249,115,22,0.3)';
 
         timeout = setTimeout(() => {
             fetch("{{ url_for('api_diagnose') }}", {
@@ -179,7 +177,7 @@
                     "Content-Type": "application/json",
                     "X-CSRFToken": "{{ csrf_token() }}"
                 },
-                body: JSON.stringify({ description: text })
+                body: JSON.stringify({ text: text })
             })
             .then(res => {
                 if(!res.ok) throw new Error('API Error');
@@ -189,12 +187,13 @@
                 document.getElementById('ai-loading-state').style.display = 'none';
                 document.getElementById('ai-result-state').style.display = 'block';
                 
-                document.getElementById('ai-service').textContent = data.service || 'General Diagnosis';
+                document.getElementById('ai-service').textContent = data.predicted_service || 'General Diagnosis';
                 
+                const confidencePct = Math.round((data.confidence || 0) * 100);
                 setTimeout(() => {
-                    document.getElementById('ai-confidence-bar').style.width = (data.confidence || 50) + '%';
+                    document.getElementById('ai-confidence-bar').style.width = confidencePct + '%';
                 }, 100);
-                document.getElementById('ai-confidence').textContent = (data.confidence || 50) + '%';
+                document.getElementById('ai-confidence').textContent = confidencePct + '%';
                 
                 const urgencyBadge = document.getElementById('ai-urgency');
                 urgencyBadge.textContent = data.urgency || 'Medium';
@@ -205,32 +204,25 @@
 
                 const kwContainer = document.getElementById('ai-keywords');
                 kwContainer.innerHTML = '';
-                (data.keywords || []).forEach(kw => {
-                    kwContainer.innerHTML += `<span style="background: #e9ecef; color: #495057; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem;">${kw}</span>`;
+                (data.keywords_matched || []).forEach(kw => {
+                    kwContainer.innerHTML += `<span style="background: rgba(249,115,22,0.15); color: #f97316; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem;">${kw}</span>`;
                 });
 
                 document.getElementById('use-suggestion-btn').onclick = function() {
                     const select = document.getElementById('service-type');
+                    const serviceName = data.predicted_service;
                     for(let i=0; i<select.options.length; i++){
-                        if(select.options[i].value === data.service || select.options[i].text === data.service) {
+                        if(select.options[i].value === serviceName || select.options[i].text === serviceName) {
                             select.selectedIndex = i;
-                            
-                            // Visual feedback
                             this.textContent = 'Selected ✓';
-                            this.style.background = '#28a745';
-                            this.style.borderColor = '#28a745';
+                            this.style.background = '#22c55e';
+                            this.style.borderColor = '#22c55e';
                             this.style.color = 'white';
-                            
-                            select.style.boxShadow = '0 0 0 0.2rem rgba(40, 167, 69, 0.25)';
-                            select.style.borderColor = '#28a745';
-                            
                             setTimeout(() => {
                                 this.textContent = 'Use This Suggestion';
-                                this.style.background = '#f8f9fa';
-                                this.style.borderColor = '#007bff';
-                                this.style.color = '#007bff';
-                                select.style.boxShadow = 'none';
-                                select.style.borderColor = '#ced4da';
+                                this.style.background = '';
+                                this.style.borderColor = '';
+                                this.style.color = '';
                             }, 2000);
                             break;
                         }
@@ -238,11 +230,11 @@
                 };
             })
             .catch(err => {
-                console.error(err);
+                console.error('AI Diagnosis error:', err);
                 document.getElementById('ai-default-state').style.display = 'block';
                 document.getElementById('ai-loading-state').style.display = 'none';
             });
-        }, 1200); // 1.2s debounce + delay for effect
+        }, 800);
     });
 </script>
 {% endblock %}

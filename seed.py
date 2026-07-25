@@ -48,7 +48,11 @@ def seed_database(db):
         days_ago = random.randint(1, 180)
         created_at = now - timedelta(days=days_ago)
         
-        booking_id = models.create_booking(db, cust, g_id, service, "Maruti Swift", "Car has issues", {}, created_at.strftime("%Y-%m-%d"))
+        makes = [("Maruti", "Swift"), ("Hyundai", "i20"), ("Tata", "Nexon"), ("Honda", "City"), ("Toyota", "Innova"), ("Kia", "Seltos")]
+        make, model = random.choice(makes)
+        vehicle_info = {"make": make, "model": model, "year": str(random.randint(2015, 2024)), "reg_number": f"HR26{chr(65+random.randint(0,25))}{chr(65+random.randint(0,25))}{random.randint(1000,9999)}"}
+        
+        booking_id = models.create_booking(db, cust, g_id, service, vehicle_info, "Car has issues", {}, created_at.strftime("%Y-%m-%d"))
         
         # Manually backdate created_at
         db.bookings.update_one({"_id": booking_id}, {"$set": {"created_at": created_at}})

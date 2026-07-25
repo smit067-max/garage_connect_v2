@@ -2,7 +2,16 @@
 {% block title %}{{ garage.name }} Dashboard{% endblock %}
 {% block content %}
 <div class="container">
-    <h2>{{ garage.name }} Dashboard <span class="stars">{{ stats.avg_rating }} &#9733;</span></h2>
+    <div class="page-header">
+        <h2>{{ garage.name }} Dashboard <span class="stars">{{ stats.avg_rating }} &#9733;</span></h2>
+        <div class="page-actions">
+            <a href="{{ url_for('garage_analytics') }}" class="btn btn-secondary">View Analytics</a>
+            <a href="{{ url_for('inventory') }}" class="btn btn-secondary">Manage Inventory</a>
+            {% if not garage %}
+                <a href="{{ url_for('register_garage') }}" class="btn btn-primary">Register Garage</a>
+            {% endif %}
+        </div>
+    </div>
 
     <div class="dashboard-grid grid-4">
         <div class="kpi-card" style="border-left: 4px solid orange;">
@@ -25,16 +34,6 @@
             <span class="kpi-value">{{ stats.avg_rating }}</span>
             <span class="kpi-label">Avg Rating</span>
         </div>
-    </div>
-
-    <div class="flex-between" style="margin-top: 20px; margin-bottom: 20px;">
-        <div>
-            <a href="{{ url_for('garage_analytics') }}" class="btn-secondary">View Analytics</a>
-            <a href="{{ url_for('inventory') }}" class="btn-secondary">Manage Inventory</a>
-        </div>
-        {% if not garage %}
-            <a href="{{ url_for('register_garage') }}" class="btn-primary">Register Garage</a>
-        {% endif %}
     </div>
 
     {% if low_stock_items %}
@@ -62,7 +61,7 @@
         {% if bookings %}
             {% for booking in bookings %}
             <div class="booking-card card">
-                <h4>{{ booking.customer_name }} - {{ booking.vehicle.make }} {{ booking.vehicle.model }} ({{ booking.vehicle.year }})</h4>
+                <h4>{{ booking.customer_name }} - {{ booking.vehicle_info.make }} {{ booking.vehicle_info.model }} ({{ booking.vehicle_info.year }})</h4>
                 <p><strong>Service:</strong> {{ booking.service_type }}</p>
                 <p><strong>Problem:</strong> {{ booking.problem_description|truncate(50) }}</p>
                 <p><strong>Date:</strong> {{ booking.scheduled_date }}</p>
@@ -72,19 +71,19 @@
                     {% if booking.status == 'Pending' %}
                     <form action="{{ url_for('accept_booking', id=booking._id) }}" method="POST" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn-primary">Accept</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
                     </form>
                     <form action="#" method="POST" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn-danger">Reject</button>
+                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
                     </form>
                     {% elif booking.status == 'Accepted' %}
                     <form action="{{ url_for('start_booking', id=booking._id) }}" method="POST" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn-primary">Start Work</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Start Work</button>
                     </form>
                     {% elif booking.status == 'In Progress' %}
-                    <a href="{{ url_for('complete_booking', id=booking._id) }}" class="btn-primary">Complete Job</a>
+                    <a href="{{ url_for('complete_booking', id=booking._id) }}" class="btn btn-primary">Complete Job</a>
                     {% elif booking.status == 'Completed' %}
                     <p><strong>Price:</strong> &#8377;{{ booking.total_price }}</p>
                     {% endif %}
