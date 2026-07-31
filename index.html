@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GarageConnect — Pusad's Trusted Car & Bike Repair Hub</title>
+  <meta name="description" content="GarageConnect v2 — Hyperlocal service marketplace for car & bike repair, breakdown assistance, and membership plans in Pusad.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       FIXED GLASSMORPHISM NAVIGATION BAR
+       ============================================================ -->
+  <header class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="flex items-center gap-12">
+      <a href="#" class="navbar-brand" id="navBrand" aria-label="GarageConnect Home">
+        <span class="navbar-brand-icon" aria-hidden="true">🔧</span>
+        Garage<span style="color: var(--color-primary)">Connect</span>
+      </a>
+      <span class="location-pill" id="locationPill" aria-label="Your location">
+        📍 Pusad 445204
+      </span>
+    </div>
+
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="navbar-links" id="navbarLinks" role="menubar">
+      <li role="none"><a href="#home" role="menuitem" class="active" data-page="home">Home</a></li>
+      <li role="none"><a href="#workshops" role="menuitem" data-page="workshops">Workshops</a></li>
+      <li role="none"><a href="#sos" role="menuitem" data-page="sos">Breakdown SOS</a></li>
+      <li role="none"><a href="#plans" role="menuitem" data-page="plans">Membership Plans</a></li>
+      <li role="none"><a href="#dashboard" role="menuitem" data-page="dashboard">Dashboard</a></li>
+    </ul>
+
+    <div class="navbar-right" id="navbarRight">
+      <button class="btn btn-danger btn-sm navbar-sos-btn" id="navSosBtn" aria-label="Emergency Breakdown SOS">
+        🚨 <span>Breakdown SOS</span>
+      </button>
+      <button class="btn btn-outline btn-sm" id="profileBtn" aria-label="User profile">
+        👤 <span>Profile</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+
+    <!-- ============================================================
+         PAGE 1: HOME / HERO SECTION
+         ============================================================ -->
+    <section class="page-section active" id="page-home" aria-label="Home">
+      <div class="hero">
+        <div class="hero-content animate-slide-left">
+          <h1 class="gradient-text">Pusad's Most Trusted<br>Car &amp; Bike Repair Hub</h1>
+          <p>
+            Instantly connect with verified local mechanics, book repair services,
+            and get emergency breakdown assistance — all in one tap.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="heroBookBtn" aria-label="Book a repair service">
+              🔧 Book a Repair
+            </button>
+            <button class="btn btn-danger btn-lg" id="heroSosBtn" aria-label="Emergency breakdown SOS">
+              🚨 Emergency SOS
+            </button>
+            <button class="btn btn-outline btn-lg" id="heroPlansBtn" aria-label="View membership plans">
+              ⭐ View Plans
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-sos-widget animate-slide-right" role="complementary" aria-label="Emergency SOS quick dispatch">
+          <div class="widget-header">
+            <h3>🚨 Emergency Dispatch</h3>
+            <span class="badge badge-danger" id="liveStatusBadge">🟢 Live</span>
+          </div>
+
+          <div class="vehicle-selector" role="radiogroup" aria-label="Select vehicle type">
+            <button class="vehicle-option active" role="radio" aria-checked="true" data-vehicle="car" id="vehicleCar">
+              <span class="emoji">🚗</span>
+              Car
+            </button>
+            <button class="vehicle-option" role="radio" aria-checked="false" data-vehicle="bike" id="vehicleBike">
+              <span class="emoji">🏍️</span>
+              Bike
+            </button>
+          </div>
+
+          <div class="sos-trigger-area">
+            <button class="btn btn-danger btn-lg sos-trigger-btn" id="sosTriggerBtn" aria-label="Trigger SOS dispatch with GPS location">
+              📍 Send GPS Location &amp; Dispatch
+            </button>
+            <p style="font-size:0.8rem;color:var(--color-text-muted);">
+              Your location will be shared with the nearest available mechanic
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE 2: WORKSHOP DIRECTORY
+         ============================================================ -->
+    <section class="page-section section" id="page-workshops" aria-label="Workshop directory">
+      <div class="section-header">
+        <h2 class="gradient-text">🔧 Workshop Directory</h2>
+        <p>Find trusted mechanics near you in Pusad. Compare ratings, services, and book instantly.</p>
+      </div>
+
+      <div class="filter-bar" role="search" aria-label="Filter workshops">
+        <input type="text" id="workshopSearch" placeholder="Search workshops by name or service..." aria-label="Search workshops">
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="car">Car Repair</option>
+          <option value="bike">Bike Repair</option>
+          <option value="both">Car &amp; Bike</option>
+          <option value="towing">Towing Service</option>
+          <option value="ac">AC Service</option>
+        </select>
+        <button class="btn btn-primary" id="filterBtn" aria-label="Apply filters">
+          🔍 Search
+        </button>
+      </div>
+
+      <div class="workshop-grid" id="workshopGrid" aria-label="Workshop listings">
+        <!-- Dynamically populated by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE 3: EMERGENCY SOS BREAKDOWN
+         ============================================================ -->
+    <section class="page-section section" id="page-sos" aria-label="Emergency SOS breakdown">
+      <div class="section-header">
+        <h2 class="gradient-text">🚨 Emergency Breakdown SOS</h2>
+        <p>Immediate assistance is on the way. Share your location and we'll dispatch the nearest mechanic.</p>
+      </div>
+
+      <div class="sos-layout">
+        <div class="sos-card" aria-label="GPS location tracker">
+          <h3>📍 GPS Location Tracker</h3>
+          <div class="gps-coords">
+            <div class="gps-item">
+              <label>Latitude</label>
+              <div class="value" id="gpsLat">—</div>
+            </div>
+            <div class="gps-item">
+              <label>Longitude</label>
+              <div class="value" id="gpsLng">—</div>
+            </div>
+          </div>
+
+          <div class="eta-display">
+            <div class="eta-number" id="etaMinutes">--</div>
+            <div class="eta-label">
+              <strong>Minutes</strong><br>
+              Estimated Arrival
+            </div>
+          </div>
+
+          <label for="landmarkInput" style="font-size:0.85rem;color:var(--color-text-secondary);display:block;margin-bottom:6px;">
+            📝 Landmark / Nearby Location (optional)
+          </label>
+          <input type="text" class="landmark-input" id="landmarkInput" placeholder="E.g., Near Bus Stand, Main Road..." aria-label="Enter landmark nearby">
+
+          <button class="btn btn-danger btn-lg w-full" id="confirmDispatchBtn" aria-label="Confirm emergency dispatch">
+            🚨 Confirm Dispatch — Help is Coming
+          </button>
+        </div>
+
+        <div class="sos-card" aria-label="Dispatch radar and status">
+          <h3>📡 Dispatch Radar</h3>
+          <div class="radar-container" aria-hidden="true">
+            <div class="radar-circle">
+              <div class="radar-dot" style="top:25%;left:55%;"></div>
+              <div class="radar-dot" style="top:60%;left:30%;"></div>
+              <div class="radar-dot" style="top:45%;left:70%;"></div>
+              <div class="radar-center"></div>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-bottom:16px;">
+            <span class="badge badge-danger" id="sosStatusBadge">🟢 Searching for nearby mechanics...</span>
+          </div>
+
+          <div style="padding:12px 16px;background:rgba(15,23,42,0.5);border-radius:var(--radius-md);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;">
+              <span style="color:var(--color-text-muted);">Nearest Mechanic</span>
+              <span id="nearestMechanic" style="color:var(--color-text-primary);font-weight:600;">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;">
+              <span style="color:var(--color-text-muted);">Distance</span>
+              <span id="sosDistance" style="color:var(--color-text-primary);font-weight:600;">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+              <span style="color:var(--color-text-muted);">Contact</span>
+              <span id="sosContact" style="color:var(--color-text-primary);font-weight:600;">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE 4: MEMBERSHIP PLANS
+         ============================================================ -->
+    <section class="page-section section" id="page-plans" aria-label="Membership protection plans">
+      <div class="section-header">
+        <h2 class="gradient-text">⭐ Membership Protection Plans</h2>
+        <p>Annual care plans that cover your vehicle repairs, towing, and maintenance with zero hidden costs.</p>
+      </div>
+
+      <div class="plans-grid" id="plansGrid">
+        <!-- Bike Plan -->
+        <div class="plan-card" id="planBike" aria-label="Bike Saver Plan">
+          <div class="plan-icon">🏍️</div>
+          <h3 class="plan-name">Bike Saver</h3>
+          <p class="plan-subtitle">Perfect for daily commuters</p>
+          <div class="plan-price">₹999 <span>/yr</span></div>
+          <div class="plan-duration">Billed annually · ₹83/mo</div>
+          <ul class="plan-features">
+            <li><span class="check">✓</span> 2 Free Bike Servicing</li>
+            <li><span class="check">✓</span> Free Towing up to 10 km</li>
+            <li><span class="check">✓</span> 15% Off Spare Parts</li>
+            <li><span class="check">✓</span> Priority Call Support</li>
+            <li><span class="cross">✗</span> Car Repair Coverage</li>
+            <li><span class="cross">✗</span> 24/7 Dedicated Mechanic</li>
+          </ul>
+          <button class="btn btn-primary w-full" id="planBikeBtn" aria-label="Subscribe to Bike Saver plan">Get Bike Saver</button>
+        </div>
+
+        <!-- Car Starter (Featured) -->
+        <div class="plan-card featured" id="planCarStarter" aria-label="Car Starter Plan - Best Value">
+          <div class="plan-icon">🚗</div>
+          <h3 class="plan-name">Car Starter</h3>
+          <p class="plan-subtitle">Most popular for car owners</p>
+          <div class="plan-price">₹1,999 <span>/yr</span></div>
+          <div class="plan-duration">Billed annually · ₹167/mo</div>
+          <ul class="plan-features">
+            <li><span class="check">✓</span> 4 Free Car Servicing</li>
+            <li><span class="check">✓</span> Free Towing up to 25 km</li>
+            <li><span class="check">✓</span> 25% Off Spare Parts</li>
+            <li><span class="check">✓</span> Priority Call &amp; Chat Support</li>
+            <li><span class="check">✓</span> Free AC Check-up</li>
+            <li><span class="cross">✗</span> 24/7 Dedicated Mechanic</li>
+          </ul>
+          <button class="btn btn-primary w-full" id="planCarBtn" aria-label="Subscribe to Car Starter plan">Get Car Starter</button>
+        </div>
+
+        <!-- Pro Maintenance -->
+        <div class="plan-card" id="planPro" aria-label="Pro Maintenance Plan">
+          <div class="plan-icon">🏆</div>
+          <h3 class="plan-name">Pro Maintenance</h3>
+          <p class="plan-subtitle">Ultimate protection for all vehicles</p>
+          <div class="plan-price">₹3,999 <span>/yr</span></div>
+          <div class="plan-duration">Billed annually · ₹333/mo</div>
+          <ul class="plan-features">
+            <li><span class="check">✓</span> Unlimited Car &amp; Bike Servicing</li>
+            <li><span class="check">✓</span> Free Towing up to 50 km</li>
+            <li><span class="check">✓</span> 40% Off Spare Parts</li>
+            <li><span class="check">✓</span> 24/7 Dedicated Mechanic</li>
+            <li><span class="check">✓</span> Free AC Check-up &amp; Gas Refill</li>
+            <li><span class="check">✓</span> Zero Visit Fee</li>
+          </ul>
+          <button class="btn btn-primary w-full" id="planProBtn" aria-label="Subscribe to Pro Maintenance plan">Get Pro Maintenance</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE 5: DASHBOARD
+         ============================================================ -->
+    <section class="page-section section" id="page-dashboard" aria-label="Dashboard">
+      <div class="section-header">
+        <h2 class="gradient-text">📊 Dashboard</h2>
+        <p>Your garage performance at a glance. Manage bookings, earnings, and service status.</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="dashboard-kpis" id="kpiContainer">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon orange">📋</div>
+            <span class="badge badge-primary">Today</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalBookings">12</div>
+          <div class="kpi-label">Total Bookings</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon green">✅</div>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div class="kpi-value" id="kpiCompleted">8</div>
+          <div class="kpi-label">Completed Services</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon cyan">💰</div>
+            <span class="badge badge-secondary">Revenue</span>
+          </div>
+          <div class="kpi-value" id="kpiRevenue">₹42,500</div>
+          <div class="kpi-label">Total Earnings</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <div class="kpi-icon red">⏳</div>
+            <span class="badge badge-warning">Pending</span>
+          </div>
+          <div class="kpi-value" id="kpiPending">4</div>
+          <div class="kpi-label">Pending Requests</div>
+        </div>
+      </div>
+
+      <!-- Bookings Table -->
+      <div style="margin-top:32px;">
+        <h3 style="margin-bottom:16px;font-family:var(--font-display);">📅 Recent Bookings</h3>
+        <div class="table-container">
+          <table id="bookingsTable" aria-label="Recent bookings list">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Vehicle</th>
+                <th>Status</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer role="contentinfo" aria-label="Site footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="navbar-brand" style="margin-bottom:8px;display:inline-flex;">
+          <span class="navbar-brand-icon" aria-hidden="true">🔧</span>
+          Garage<span style="color:var(--color-primary)">Connect</span>
+        </a>
+        <p>Pusad's most trusted hyperlocal car &amp; bike repair marketplace. Connecting vehicle owners with verified mechanics since 2024.</p>
+      </div>
+      <div>
+        <h4 class="footer-heading">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#home" data-page="home">Home</a></li>
+          <li><a href="#workshops" data-page="workshops">Workshops</a></li>
+          <li><a href="#sos" data-page="sos">Breakdown SOS</a></li>
+          <li><a href="#plans" data-page="plans">Membership Plans</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Support</h4>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Connect</h4>
+        <ul class="footer-links">
+          <li><a href="#" aria-label="Follow us on WhatsApp">📱 WhatsApp</a></li>
+          <li><a href="#" aria-label="Follow us on Instagram">📸 Instagram</a></li>
+          <li><a href="#" aria-label="Follow us on Facebook">👍 Facebook</a></li>
+          <li><a href="#" aria-label="Call us">📞 +91 98765 43210</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 GarageConnect. All rights reserved.</span>
+      <span>Made with ❤️ in Pusad, Maharashtra</span>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
