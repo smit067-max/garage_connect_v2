@@ -1,153 +1,185 @@
 {% extends 'base.html' %}
-{% block title %}Admin Dashboard{% endblock %}
-{% block content %}
-<div class="container">
-    <h2>Admin Dashboard <span class="badge-completed">Admin</span></h2>
+{% block title %}Admin Dashboard — GarageConnect Pusad{% endblock %}
 
-    <div class="dashboard-grid grid-4" style="margin-bottom: 30px;">
-        <div class="kpi-card" style="border-left: 4px solid orange;">
-            <i class="fa fa-rupee-sign"></i>
-            <span class="kpi-value">&#8377;{{ total_commission }}</span>
-            <span class="kpi-label">Total Commission</span>
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="badge-completed mb-2">👑 Platform Administration</span>
+            <h1 class="font-outfit text-gradient mb-1" style="font-size: 2.4rem;">Admin Overview</h1>
+            <p class="text-muted mb-0">Platform performance, garage approvals, and commission metrics in Pusad.</p>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid teal;">
-            <i class="fa fa-calendar"></i>
-            <span class="kpi-value">&#8377;{{ monthly_commission }}</span>
-            <span class="kpi-label">Monthly Commission</span>
+        <span class="location-pill"><i class="fas fa-location-dot"></i> Pusad 445204</span>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid-4 gap-4 mb-5" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-primary);">
+            <div style="font-size: 2.2rem; color: var(--accent-primary);"><i class="fas fa-wallet"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Total Commission</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">₹{{ "{:,.2f}".format(total_commission) }}</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid green;">
-            <i class="fa fa-warehouse"></i>
-            <span class="kpi-value">{{ approved_garages|length }}</span>
-            <span class="kpi-label">Active Garages</span>
+
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-secondary);">
+            <div style="font-size: 2.2rem; color: var(--accent-secondary);"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Monthly Revenue</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">₹{{ "{:,.2f}".format(monthly_commission) }}</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid yellow;">
-            <i class="fa fa-clock"></i>
-            <span class="kpi-value">{{ pending_garages|length }}</span>
-            <span class="kpi-label">Pending Approvals</span>
+
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-success);">
+            <div style="font-size: 2.2rem; color: var(--accent-success);"><i class="fas fa-store"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Active Workshops</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">{{ approved_garages|length }}</span>
+            </div>
+        </div>
+
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-warning);">
+            <div style="font-size: 2.2rem; color: var(--accent-warning);"><i class="fas fa-clock"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Pending Approvals</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">{{ pending_garages|length }}</span>
+            </div>
         </div>
     </div>
 
     {% if pending_garages %}
-    <div style="margin-bottom: 30px;">
-        <h3>Pending Garage Approvals</h3>
-        <table class="data-table" style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr>
-                    <th>Garage Name</th>
-                    <th>Owner</th>
-                    <th>City</th>
-                    <th>Services</th>
-                    <th>Date Submitted</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for garage in pending_garages %}
-                <tr>
-                    <td>{{ garage.name }}</td>
-                    <td>{{ garage.owner.name }}</td>
-                    <td>{{ garage.city }}</td>
-                    <td>{{ garage.services|length }} services</td>
-                    <td>{{ garage.created_at.strftime('%Y-%m-%d') }}</td>
-                    <td>
-                        <form action="{{ url_for('approve_garage', garage_id=garage.id) }}" method="POST" style="display:inline;">
-                            <button type="submit" class="btn-primary" style="padding: 2px 10px;">Approve</button>
-                        </form>
-                        <form action="{{ url_for('reject_garage', garage_id=garage.id) }}" method="POST" style="display:inline;">
-                            <button type="submit" class="btn-danger" style="padding: 2px 10px;">Reject</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% endif %}
-
-    {% if low_stock_all %}
-    <div class="card" style="border-left: 4px solid red; background-color: #fff3f3; margin-bottom: 30px;">
-        <h4><i class="fa fa-exclamation-triangle"></i> {{ low_stock_all|length }} items across garages are running low</h4>
-        <table class="data-table" style="width: 100%; margin-top: 10px;">
-            <thead>
-                <tr>
-                    <th>Part Name</th>
-                    <th>Garage</th>
-                    <th>Category</th>
-                    <th>Current Stock</th>
-                    <th>Threshold</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in low_stock_all %}
-                <tr>
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.garage_name }}</td>
-                    <td>{{ item.category }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>{{ item.threshold }}</td>
-                    <td>
-                        {% if item.quantity == 0 %}
-                        <span class="stock-critical"><span style="color:red;">&#9679;</span> Out of Stock</span>
-                        {% else %}
-                        <span class="stock-warning"><span style="color:orange;">&#9679;</span> Low Stock</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% endif %}
-
-    <div class="grid-2">
-        <div>
-            <h3>Recent Bookings</h3>
-            {% if recent_bookings %}
-            <table class="data-table" style="width: 100%; border-collapse: collapse;">
+    <div class="mb-5">
+        <h3 class="font-outfit mb-3">Pending Garage Approvals</h3>
+        <div class="card p-0" style="overflow: hidden;">
+            <table class="data-table m-0">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <th>Garage</th>
-                        <th>Service</th>
-                        <th>Amount</th>
-                        <th>Status</th>
+                        <th>Workshop Name</th>
+                        <th>Owner</th>
+                        <th>City</th>
+                        <th>Services</th>
+                        <th>Date Submitted</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for booking in recent_bookings %}
+                    {% for garage in pending_garages %}
                     <tr>
-                        <td>{{ booking.scheduled_date }}</td>
-                        <td>{{ booking.customer_name }}</td>
-                        <td>{{ booking.garage_name }}</td>
-                        <td>{{ booking.service_type }}</td>
-                        <td>&#8377;{{ booking.total_price or '-' }}</td>
-                        <td><span class="badge-{{ booking.status|lower }}">{{ booking.status }}</span></td>
+                        <td class="font-weight-bold">{{ garage.name }}</td>
+                        <td>{{ garage.owner.name }}</td>
+                        <td>{{ garage.city }}</td>
+                        <td>{{ garage.services|length }} services</td>
+                        <td>{{ garage.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <form action="{{ url_for('approve_garage', garage_id=garage.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn-primary py-1 px-3 text-sm">Approve</button>
+                                </form>
+                                <form action="{{ url_for('reject_garage', garage_id=garage.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn-danger py-1 px-3 text-sm">Reject</button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if low_stock_all %}
+    <div class="card p-4 mb-5" style="border-left: 4px solid var(--accent-danger); background: rgba(239, 68, 68, 0.08);">
+        <h4 class="mb-3 text-danger"><i class="fas fa-exclamation-triangle"></i> {{ low_stock_all|length }} Inventory Items Running Low Across Workshops</h4>
+        <div style="overflow-x: auto;">
+            <table class="data-table m-0">
+                <thead>
+                    <tr>
+                        <th>Part Name</th>
+                        <th>Workshop</th>
+                        <th>Category</th>
+                        <th>Current Stock</th>
+                        <th>Threshold</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock_all %}
+                    <tr>
+                        <td class="font-weight-bold">{{ item.name }}</td>
+                        <td>{{ item.garage_name }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.threshold }}</td>
+                        <td>
+                            {% if item.quantity == 0 %}
+                            <span class="badge-cancelled">Out of Stock</span>
+                            {% else %}
+                            <span class="badge-pending">Low Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid-2 gap-4" style="grid-template-columns: 1.2fr 0.8fr;">
+        <div>
+            <h3 class="font-outfit mb-3">Recent Bookings</h3>
+            {% if recent_bookings %}
+            <div class="card p-0" style="overflow: hidden;">
+                <table class="data-table m-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Workshop</th>
+                            <th>Service</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td class="text-sm">{{ booking.scheduled_date }}</td>
+                            <td>{{ booking.customer_name }}</td>
+                            <td class="font-weight-bold">{{ booking.garage_name }}</td>
+                            <td>{{ booking.service_type }}</td>
+                            <td>₹{{ booking.total_price or '-' }}</td>
+                            <td><span class="badge-{{ booking.status|lower }}">{{ booking.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% else %}
-            <p>No recent bookings.</p>
+            <div class="card p-4 text-center text-muted">No recent bookings found.</div>
             {% endif %}
         </div>
 
         <div>
-            <h3>Active Garages</h3>
+            <h3 class="font-outfit mb-3">Active Pusad Workshops</h3>
             {% if approved_garages %}
-            <div class="dashboard-grid">
+            <div class="d-flex flex-column gap-3">
                 {% for garage in approved_garages %}
-                <div class="card" style="margin-bottom: 10px;">
-                    <h4>{{ garage.name }} <span class="stars">{{ garage.rating }} &#9733;</span></h4>
-                    <p><strong>Owner:</strong> {{ garage.owner_name }}</p>
-                    <p><strong>City:</strong> {{ garage.city }}</p>
-                    <p><strong>Total Bookings:</strong> {{ garage.total_bookings }}</p>
+                <div class="card p-3" style="background: var(--glass-bg);">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h4 class="mb-0" style="font-size: 1.05rem;">{{ garage.name }}</h4>
+                        <span style="color: #facc15;" class="font-weight-bold">★ {{ garage.rating }}</span>
+                    </div>
+                    <div class="text-muted text-sm d-flex justify-content-between">
+                        <span>Owner: {{ garage.owner_name }}</span>
+                        <span>Total Jobs: <strong>{{ garage.total_bookings }}</strong></span>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
             {% else %}
-            <p>No active garages.</p>
+            <div class="card p-4 text-center text-muted">No active garages.</div>
             {% endif %}
         </div>
     </div>

@@ -16,17 +16,24 @@
     <!-- NAVBAR -->
     <nav class="navbar" id="navbar">
         <div class="container flex-between">
-            <a href="{{ url_for('index') }}" class="nav-logo">
-                <i class="fas fa-car-side"></i> Garage<span>Connect</span>
-            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="{{ url_for('index') }}" class="nav-logo">
+                    <i class="fas fa-car-side"></i> Garage<span>Connect</span>
+                </a>
+                <span class="location-pill" title="Serving Pusad 445204, Yavatmal">
+                    <i class="fas fa-location-dot"></i> Pusad 445204
+                </span>
+            </div>
             <button class="mobile-toggle" id="nav-toggle" aria-label="Toggle navigation">
                 <i class="fas fa-bars"></i>
             </button>
             <ul class="nav-links" id="nav-links">
                 <li><a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Home</a></li>
+                <li><a href="{{ url_for('garages') }}" class="{{ 'active' if request.endpoint == 'garages' }}">Workshops</a></li>
+                <li><a href="{{ url_for('emergency_sos') }}" class="nav-sos-link {{ 'active' if request.endpoint == 'emergency_sos' }}">🚨 Breakdown SOS</a></li>
+                <li><a href="{{ url_for('plans') }}" class="{{ 'active' if request.endpoint == 'plans' }}">⭐ GoCare Plans</a></li>
                 {% if current_user.is_authenticated %}
                     {% if current_user.role == 'customer' %}
-                        <li><a href="{{ url_for('garages') }}" class="{{ 'active' if request.endpoint == 'garages' }}">Browse Garages</a></li>
                         <li><a href="{{ url_for('my_bookings') }}" class="{{ 'active' if request.endpoint == 'my_bookings' }}">My Bookings</a></li>
                     {% elif current_user.role == 'garage_owner' %}
                         <li><a href="{{ url_for('garage_dashboard') }}" class="{{ 'active' if request.endpoint == 'garage_dashboard' }}">Dashboard</a></li>
@@ -35,8 +42,6 @@
                     {% elif current_user.role == 'admin' %}
                         <li><a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'admin_dashboard' }}">Admin Panel</a></li>
                     {% endif %}
-                {% else %}
-                    <li><a href="{{ url_for('garages') }}">Browse Garages</a></li>
                 {% endif %}
             </ul>
             <div class="nav-auth">
@@ -59,7 +64,7 @@
                     <div class="flash-toast flash-{{ category }}">
                         <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'exclamation-triangle' if category == 'warning' else 'info-circle' }}"></i>
                         <span>{{ message }}</span>
-                        <button class="close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                        <button class="close" aria-label="Close notification"><i class="fas fa-times"></i></button>
                     </div>
                 {% endfor %}
             </div>

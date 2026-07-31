@@ -79,16 +79,16 @@
         </div>
 
         <!-- RIGHT COLUMN - AI Diagnosis Panel -->
-        <div class="card p-0 ai-panel" style="border: 2px solid #e2e8f0; border-radius: 12px; overflow: hidden; position: sticky; top: 20px;">
-            <div class="ai-header" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); padding: 20px; color: white;">
-                <h3 class="mb-0" style="display: flex; align-items: center; gap: 10px; color: #333;">
+        <div class="card p-0 ai-panel" style="border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; position: sticky; top: 90px; background: var(--glass-bg); backdrop-filter: blur(12px);">
+            <div class="ai-header" style="background: linear-gradient(135deg, var(--accent-primary) 0%, #ea580c 100%); padding: 20px; color: white;">
+                <h3 class="mb-0" style="display: flex; align-items: center; gap: 10px; color: white;">
                     <span style="font-size: 1.5rem;">🤖</span> AI Diagnosis
                 </h3>
             </div>
             
             <div class="p-4">
                 <div id="ai-default-state" class="text-center py-5">
-                    <p class="text-muted" style="font-size: 1.1rem; line-height: 1.6;">Start typing your problem description on the left to get an AI-powered diagnosis and service recommendation...</p>
+                    <p class="text-muted" style="font-size: 1rem; line-height: 1.6;">Start typing your problem description on the left to get an AI-powered diagnosis and service recommendation...</p>
                 </div>
                 
                 <div id="ai-loading-state" class="text-center py-5" style="display: none;">
@@ -97,15 +97,15 @@
                 </div>
 
                 <div id="ai-result-state" style="display: none;">
-                    <div class="mb-4 p-3" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #007bff;">
+                    <div class="mb-4 p-3" style="background: var(--bg-tertiary); border-radius: var(--radius-sm); border-left: 4px solid var(--accent-primary);">
                         <p class="text-muted mb-1 text-sm text-uppercase font-weight-bold">Predicted Service</p>
                         <h4 id="ai-service" class="mb-0 text-primary"></h4>
                     </div>
                     
                     <div class="mb-4">
                         <p class="text-muted mb-2 text-sm text-uppercase font-weight-bold">Confidence</p>
-                        <div style="background: #e9ecef; border-radius: 10px; height: 12px; overflow: hidden;">
-                            <div id="ai-confidence-bar" style="background: linear-gradient(90deg, #007bff, #00d2ff); height: 100%; width: 0%; transition: width 0.8s ease-in-out;"></div>
+                        <div style="background: var(--bg-tertiary); border-radius: 10px; height: 12px; overflow: hidden;">
+                            <div id="ai-confidence-bar" style="background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); height: 100%; width: 0%; transition: width 0.8s ease-in-out;"></div>
                         </div>
                         <div class="flex-between mt-1">
                             <small class="text-muted">Low</small>
@@ -123,12 +123,12 @@
                         <div id="ai-keywords" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
                     </div>
 
-                    <button type="button" id="use-suggestion-btn" class="btn-secondary" style="width: 100%; padding: 12px; font-weight: bold; background: #f8f9fa; border: 2px solid #007bff; color: #007bff;">
+                    <button type="button" id="use-suggestion-btn" class="btn-secondary" style="width: 100%; padding: 12px; font-weight: bold;">
                         Use This Suggestion
                     </button>
                 </div>
                 
-                <div class="mt-4 text-center border-top pt-3">
+                <div class="mt-4 text-center border-top pt-3" style="border-color: var(--glass-border) !important;">
                     <small class="text-muted" style="font-size: 0.8rem;"><em>* AI suggestions are for guidance only and do not replace professional physical inspection.</em></small>
                 </div>
             </div>

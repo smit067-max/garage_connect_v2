@@ -14,12 +14,27 @@ from seed import seed_database
 load_dotenv()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'default-secret-key')
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'postgresql://postgres:password@localhost:5432/garage_connect')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'garageconnect-secret-key-2026')
+
+def get_working_db_uri():
+    db_env = os.environ.get('DATABASE_URL')
+    if db_env and db_env.startswith('postgresql'):
+        try:
+            from sqlalchemy import create_engine
+            temp_engine = create_engine(db_env)
+            with temp_engine.connect() as conn:
+                pass
+            temp_engine.dispose()
+            return db_env
+        except Exception as e:
+            print(f"[DB Notice] PostgreSQL connection failed ({e}). Defaulting to local SQLite database.")
+            return 'sqlite:///garage_connect.db'
+    return db_env or 'sqlite:///garage_connect.db'
+
+app.config['SQLALCHEMY_DATABASE_URI'] = get_working_db_uri()
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
-# csrf = CSRFProtect(app)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -54,6 +69,26 @@ def role_required(role):
 def initialize():
     if not getattr(app, 'initialized', False):
         db.create_all()
+        # Auto-migrate missing columns for existing PostgreSQL / SQLite databases
+        try:
+            with db.engine.connect() as conn:
+                from sqlalchemy import text
+                alter_queries = [
+                    "ALTER TABLE garages ADD COLUMN IF NOT EXISTS pincode VARCHAR(10) DEFAULT '445204'",
+                    "ALTER TABLE garages ADD COLUMN IF NOT EXISTS lat FLOAT DEFAULT 19.9100",
+                    "ALTER TABLE garages ADD COLUMN IF NOT EXISTS lng FLOAT DEFAULT 77.5700",
+                    "ALTER TABLE garages ADD COLUMN IF NOT EXISTS vehicle_type VARCHAR(30) DEFAULT 'Both'",
+                    "ALTER TABLE garages ADD COLUMN IF NOT EXISTS is_emergency_available BOOLEAN DEFAULT TRUE"
+                ]
+                for q in alter_queries:
+                    try:
+                        conn.execute(text(q))
+                    except Exception:
+                        pass
+                conn.commit()
+        except Exception as e:
+            print(f"[Schema Migration Notice] {e}")
+
         seed_database()
         app.initialized = True
 
@@ -396,6 +431,115 @@ def reject_garage(garage_id):
     models.reject_garage(garage_id)
     flash("Garage rejected.", "success")
     return redirect(url_for('admin_dashboard'))
+
+# ── EMERGENCY BREAKDOWN & LOCATION ROUTES ─────────────────────────────────────
+@app.route('/emergency', methods=['GET', 'POST'])
+def emergency_sos():
+    if request.method == 'POST':
+        name = request.form.get('name') or (current_user.full_name if current_user.is_authenticated else 'Pusad Customer')
+        phone = request.form.get('phone') or '9975777957'
+        vehicle_type = request.form.get('vehicle_type', 'Car')
+        make_model = request.form.get('make_model', '')
+        problem = request.form.get('problem_description', 'Vehicle breakdown')
+        lat = float(request.form.get('lat') or 19.9100)
+        lng = float(request.form.get('lng') or 77.5700)
+        landmark = request.form.get('landmark') or 'Pusad 445204'
+
+        # Find nearest garage in Pusad
+        garages = Garage.query.filter_by(is_approved=True, city='Pusad').all()
+        nearest_garage = None
+        min_dist = float('inf')
+
+        for g in garages:
+            if g.vehicle_type in [vehicle_type, 'Both']:
+                dist = models.haversine(lat, lng, g.lat, g.lng)
+                if dist < min_dist:
+                    min_dist = dist
+                    nearest_garage = g
+
+        assigned_id = nearest_garage.id if nearest_garage else None
+
+        req_obj = models.EmergencyRequest(
+            customer_id=int(current_user.id) if current_user.is_authenticated else None,
+            customer_name=name,
+            customer_phone=phone,
+            vehicle_type=vehicle_type,
+            make_model=make_model,
+            problem_description=problem,
+            lat=lat,
+            lng=lng,
+            address_landmark=landmark,
+            status='Assigned' if nearest_garage else 'Pending',
+            assigned_garage_id=assigned_id
+        )
+        db.session.add(req_obj)
+        db.session.commit()
+
+        garage_name = nearest_garage.name if nearest_garage else "Nearest Pusad Workshop"
+        dist_str = f"{min_dist} km" if nearest_garage else "Within 2 km"
+        flash(f"🚨 SOS Request Sent! Mechanic from {garage_name} ({dist_str} away) is dispatched!", "success")
+        return redirect(url_for('index'))
+
+    return render_template('emergency_sos.html')
+
+@app.route('/plans')
+def plans():
+    all_plans = models.SubscriptionPlan.query.all()
+    user_sub = None
+    if current_user.is_authenticated:
+        user_sub = models.UserSubscription.query.filter_by(user_id=int(current_user.id), status='Active').first()
+    return render_template('plans.html', plans=all_plans, user_sub=user_sub)
+
+@app.route('/subscribe/<int:plan_id>', methods=['POST'])
+@login_required
+def subscribe(plan_id):
+    plan = models.SubscriptionPlan.query.get_or_404(plan_id)
+    existing = models.UserSubscription.query.filter_by(user_id=int(current_user.id), status='Active').first()
+    if existing:
+        existing.status = 'Upgraded'
+    
+    from datetime import datetime, timedelta
+    sub = models.UserSubscription(
+        user_id=int(current_user.id),
+        plan_id=plan.id,
+        start_date=datetime.utcnow(),
+        end_date=datetime.utcnow() + timedelta(days=plan.validity_months * 30),
+        status='Active'
+    )
+    db.session.add(sub)
+    db.session.commit()
+    flash(f"🎉 Successfully subscribed to {plan.name}! Your benefits are now active.", "success")
+    return redirect(url_for('plans'))
+
+@app.route('/api/nearest-garages', methods=['POST'])
+def api_nearest_garages():
+    data = request.get_json() or {}
+    user_lat = float(data.get('lat') or 19.9100)
+    user_lng = float(data.get('lng') or 77.5700)
+    v_type = data.get('vehicle_type', 'All')
+
+    garages = Garage.query.filter_by(is_approved=True, city='Pusad').all()
+    result = []
+
+    for g in garages:
+        if v_type != 'All' and g.vehicle_type not in [v_type, 'Both']:
+            continue
+        dist = models.haversine(user_lat, user_lng, g.lat, g.lng)
+        result.append({
+            'id': g.id,
+            'name': g.name,
+            'address': g.address,
+            'phone': g.phone,
+            'rating': g.rating,
+            'vehicle_type': g.vehicle_type,
+            'lat': g.lat,
+            'lng': g.lng,
+            'distance_km': dist,
+            'eta_mins': max(5, int(dist * 3))
+        })
+
+    result.sort(key=lambda x: x['distance_km'])
+    return jsonify(result)
 
 # ── API ROUTES ────────────────────────────────────────────────────────────────
 @app.route('/api/diagnose', methods=['POST'])

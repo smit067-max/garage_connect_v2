@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}GoCare Subscription Plans — GarageConnect Pusad{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge-accepted mb-2">⭐ GoMechanic Style Care Protection</span>
+        <h1 class="font-outfit text-gradient" style="font-size: 2.8rem;">GoCare Membership & Protection Plans</h1>
+        <p class="text-muted" style="font-size: 1.1rem; max-width: 680px; margin: 0 auto;">
+            Save up to ₹8,000 annually on car and bike maintenance in Pusad with GoCare annual membership. Free services, roadside SOS, and spare parts discounts included!
+        </p>
+    </div>
+
+    {% if user_sub %}
+    <div class="card p-4 mb-5" style="border: 2px solid var(--accent-success); background: rgba(34, 197, 94, 0.08);">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <span class="badge-completed mb-1">Active Membership</span>
+                <h3 class="mb-0">{{ user_sub.plan.name }}</h3>
+                <p class="text-muted text-sm mb-0">Valid until {{ user_sub.end_date.strftime('%d %B %Y') }}</p>
+            </div>
+            <div class="text-right">
+                <span class="font-outfit text-primary" style="font-size: 1.5rem; font-weight: bold;">₹{{ user_sub.plan.price|int }}/yr</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid-3 gap-4 mb-5">
+        {% for plan in plans %}
+        <div class="card p-4 d-flex flex-column justify-content-between position-relative" style="background: var(--glass-bg); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);">
+            {% if plan.code == 'CAR_PRO' %}
+            <div class="popular-tag" style="position: absolute; top: -14px; right: 20px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: white; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+                🔥 MOST POPULAR
+            </div>
+            {% endif %}
+
+            <div>
+                <div class="mb-3">
+                    <span class="badge-{{ plan.badge_color }}">{{ plan.vehicle_type }} Plan</span>
+                    <h3 class="mt-2 mb-1" style="font-size: 1.5rem; color: var(--text-primary);">{{ plan.name }}</h3>
+                    <p class="text-muted text-sm mb-0">Full {{ plan.validity_months }} Months Coverage in Pusad</p>
+                </div>
+
+                <div class="py-3 border-top border-bottom my-3" style="border-color: var(--glass-border) !important;">
+                    <div class="d-flex align-items-baseline">
+                        <span class="font-outfit" style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary);">₹{{ plan.price|int }}</span>
+                        <span class="text-muted text-sm ms-2">/ {{ plan.validity_months }} months</span>
+                    </div>
+                </div>
+
+                <ul class="d-flex flex-column gap-3 p-0 m-0 mb-4" style="list-style: none;">
+                    {% for feature in plan.features %}
+                    <li class="d-flex align-items-center gap-2 text-sm" style="color: var(--text-primary);">
+                        <i class="fas fa-check-circle text-primary"></i>
+                        <span>{{ feature }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <form action="{{ url_for('subscribe', plan_id=plan.id) }}" method="POST">
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px;">
+                        {% if user_sub and user_sub.plan_id == plan.id %}
+                            Current Active Plan
+                        {% else %}
+                            Activate {{ plan.name }}
+                        {% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn-primary text-center" style="width: 100%; padding: 12px;">Login to Subscribe</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- GoMechanic Benefit Matrix -->
+    <div class="card p-5" style="background: var(--glass-bg); backdrop-filter: blur(16px);">
+        <h2 class="text-center font-outfit mb-4">Why Subscribe to GoCare Pusad?</h2>
+        <div class="grid-4 gap-4 text-center">
+            <div>
+                <div style="font-size: 2.5rem;" class="mb-2">🛠️</div>
+                <h4 class="mb-2">Free Inspections</h4>
+                <p class="text-muted text-sm">Comprehensive multi-point car and bike diagnosis with AI reporting.</p>
+            </div>
+            <div>
+                <div style="font-size: 2.5rem;" class="mb-2">🚨</div>
+                <h4 class="mb-2">Priority SOS</h4>
+                <p class="text-muted text-sm">Instant mechanic dispatch during breakdown anywhere in Pusad 445204.</p>
+            </div>
+            <div>
+                <div style="font-size: 2.5rem;" class="mb-2">🏷️</div>
+                <h4 class="mb-2">Parts Discount</h4>
+                <p class="text-muted text-sm">Get up to 15% guaranteed discount on genuine auto spare parts.</p>
+            </div>
+            <div>
+                <div style="font-size: 2.5rem;" class="mb-2">💯</div>
+                <h4 class="mb-2">Pusad Guarantee</h4>
+                <p class="text-muted text-sm">1000 km or 1-month service warranty on all GoCare workshop repairs.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

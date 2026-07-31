@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% block title %}Emergency Breakdown SOS — Pusad 445204{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <div class="sos-badge mb-3">
+            <span class="pulse-dot red"></span> 24/7 Roadside Assistance
+        </div>
+        <h1 class="font-outfit text-gradient" style="font-size: 2.8rem;">🚨 Emergency Breakdown SOS</h1>
+        <p class="text-muted" style="font-size: 1.1rem; max-width: 650px; margin: 0 auto;">
+            Got stranded in Pusad (445204)? Detect your live GPS location or enter your nearest landmark to instantly dispatch the closest verified mechanic!
+        </p>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 30px; align-items: flex-start;">
+        <!-- LEFT: GPS & SOS Dispatch Form -->
+        <div class="card p-4" style="background: var(--glass-bg); backdrop-filter: blur(16px); border: 1px solid rgba(239, 68, 68, 0.3);">
+            <div class="d-flex align-items-center gap-3 mb-4 border-bottom pb-3" style="border-color: var(--glass-border) !important;">
+                <div style="font-size: 2rem; color: var(--accent-danger);">📍</div>
+                <div>
+                    <h3 class="mb-0" style="color: var(--text-primary);">Your Location</h3>
+                    <small class="text-muted" id="location-status">Detecting live GPS coordinates...</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('emergency_sos') }}" id="sos-form">
+                <input type="hidden" name="lat" id="user-lat" value="19.9100">
+                <input type="hidden" name="lng" id="user-lng" value="77.5700">
+
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold mb-2 d-block">Vehicle Type</label>
+                    <div class="d-flex gap-3">
+                        <label class="vehicle-choice-card flex-1 p-3 text-center active" id="choice-car" style="cursor: pointer; border: 2px solid var(--accent-primary); border-radius: var(--radius-sm); background: rgba(249, 115, 22, 0.1);">
+                            <input type="radio" name="vehicle_type" value="Car" checked style="display: none;">
+                            <div style="font-size: 1.8rem;">🚘</div>
+                            <span class="font-weight-bold text-sm">Car / 4-Wheeler</span>
+                        </label>
+                        <label class="vehicle-choice-card flex-1 p-3 text-center" id="choice-bike" style="cursor: pointer; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); background: var(--bg-tertiary);">
+                            <input type="radio" name="vehicle_type" value="Bike" style="display: none;">
+                            <div style="font-size: 1.8rem;">🏍️</div>
+                            <span class="font-weight-bold text-sm">Bike / 2-Wheeler</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold mb-2 d-block">Pusad Area / Landmark</label>
+                    <input type="text" name="landmark" id="landmark-input" class="form-control" placeholder="e.g. Shivaji Chowk / Umarkhed Rd / Washim Rd" required value="Pusad 445204">
+                </div>
+
+                <div class="grid-2 gap-3 mb-3">
+                    <div class="form-group">
+                        <label class="font-weight-bold mb-2 d-block">Vehicle Make & Model</label>
+                        <input type="text" name="make_model" class="form-control" placeholder="e.g. Maruti Swift / Hero Splendor" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold mb-2 d-block">Your Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="+91 9975777957" required value="9975777957">
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="font-weight-bold mb-2 d-block">What happened?</label>
+                    <textarea name="problem_description" class="form-control" rows="3" placeholder="Engine stopped, tyre puncture, battery dead, accident support needed..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; font-weight: bold; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);">
+                    🚨 Dispatch Nearest Mechanic Now
+                </button>
+            </form>
+        </div>
+
+        <!-- RIGHT: Live Nearest Pusad Workshops radar -->
+        <div>
+            <div class="card p-4 mb-4" style="background: var(--glass-bg); backdrop-filter: blur(16px);">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h3 class="mb-0" style="color: var(--text-primary);">Nearest Workshops</h3>
+                    <span class="badge-completed">🟢 13 Active in Pusad</span>
+                </div>
+                <p class="text-muted text-sm mb-4">Real-time distance calculation from your location using GPS Haversine radar.</p>
+
+                <div id="nearest-garages-list" class="d-flex flex-column gap-3">
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                        <p>Scanning Pusad 445204 workshops...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-3 d-flex align-items-center gap-3" style="border: 1px dashed var(--accent-secondary); background: rgba(6, 182, 212, 0.08);">
+                <div style="font-size: 1.8rem; color: var(--accent-secondary);">📞</div>
+                <div>
+                    <h4 class="mb-1" style="font-size: 1rem;">Direct Helpline Support</h4>
+                    <p class="text-muted text-sm mb-0">Call GarageConnect Emergency Dispatcher: <strong>+91 9975777957</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sos-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        padding: 6px 16px;
+        border-radius: var(--radius-full);
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    .pulse-dot.red {
+        width: 10px;
+        height: 10px;
+        background: #ef4444;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        animation: pulseRed 1.6s infinite;
+    }
+    @keyframes pulseRed {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const latInput = document.getElementById('user-lat');
+    const lngInput = document.getElementById('user-lng');
+    const statusEl = document.getElementById('location-status');
+    const listEl = document.getElementById('nearest-garages-list');
+
+    // Vehicle choice tabs
+    const choiceCar = document.getElementById('choice-car');
+    const choiceBike = document.getElementById('choice-bike');
+    let selectedVehicle = 'Car';
+
+    choiceCar.addEventListener('click', () => {
+        choiceCar.classList.add('active');
+        choiceCar.style.borderColor = 'var(--accent-primary)';
+        choiceCar.style.background = 'rgba(249, 115, 22, 0.1)';
+        choiceBike.classList.remove('active');
+        choiceBike.style.borderColor = 'var(--glass-border)';
+        choiceBike.style.background = 'var(--bg-tertiary)';
+        selectedVehicle = 'Car';
+        fetchNearest(latInput.value, lngInput.value, selectedVehicle);
+    });
+
+    choiceBike.addEventListener('click', () => {
+        choiceBike.classList.add('active');
+        choiceBike.style.borderColor = 'var(--accent-primary)';
+        choiceBike.style.background = 'rgba(249, 115, 22, 0.1)';
+        choiceCar.classList.remove('active');
+        choiceCar.style.borderColor = 'var(--glass-border)';
+        choiceCar.style.background = 'var(--bg-tertiary)';
+        selectedVehicle = 'Bike';
+        fetchNearest(latInput.value, lngInput.value, selectedVehicle);
+    });
+
+    // Detect GPS Location
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                latInput.value = pos.coords.latitude;
+                lngInput.value = pos.coords.longitude;
+                statusEl.textContent = `Live GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+                statusEl.style.color = 'var(--accent-success)';
+                fetchNearest(pos.coords.latitude, pos.coords.longitude, selectedVehicle);
+            },
+            (err) => {
+                statusEl.textContent = "Using Pusad 445204 default coordinates";
+                fetchNearest(19.9100, 77.5700, selectedVehicle);
+            }
+        );
+    } else {
+        fetchNearest(19.9100, 77.5700, selectedVehicle);
+    }
+
+    async function fetchNearest(lat, lng, vType) {
+        try {
+            const res = await fetch('/api/nearest-garages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ lat, lng, vehicle_type: vType })
+            });
+            if (res.ok) {
+                const garages = await res.json();
+                renderGaragesList(garages);
+            }
+        } catch (e) {
+            console.error('Failed to fetch nearest garages:', e);
+        }
+    }
+
+    function renderGaragesList(garages) {
+        if (!garages || garages.length === 0) {
+            listEl.innerHTML = '<p class="text-muted">No workshops found nearby.</p>';
+            return;
+        }
+
+        listEl.innerHTML = garages.slice(0, 5).map(g => `
+            <div class="p-3 card" style="background: var(--bg-tertiary); border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                    <h4 class="mb-0" style="font-size: 1.05rem; color: var(--text-primary);">${g.name}</h4>
+                    <span class="badge-completed">📍 ${g.distance_km} km</span>
+                </div>
+                <p class="text-muted text-sm mb-2"><i class="fas fa-map-marker-alt"></i> ${g.address}</p>
+                <div class="d-flex align-items-center justify-content-between text-sm">
+                    <span style="color: var(--accent-warning);">★ ${g.rating} Rating</span>
+                    <span class="text-secondary"><i class="fas fa-clock"></i> ETA ~${g.eta_mins} mins</span>
+                    <a href="tel:${g.phone}" class="btn-ghost py-1 px-3 text-sm"><i class="fas fa-phone"></i> Call</a>
+                </div>
+            </div>
+        `).join('');
+    }
+});
+</script>
+{% endblock %}

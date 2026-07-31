@@ -1,10 +1,10 @@
 # 🚗 GarageConnect v2 — Car Repair Marketplace
 
-> **GoMechanic-style** car repair marketplace with AI-powered diagnostics, inventory management, and analytics dashboard. Built with Flask + MongoDB.
+> **GoMechanic-style** car repair marketplace with AI-powered diagnostics, inventory management, and analytics dashboard. Built with Flask + SQLAlchemy (PostgreSQL / SQLite).
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
 ![Flask](https://img.shields.io/badge/Flask-3.1-green?logo=flask)
-![MongoDB](https://img.shields.io/badge/MongoDB-7.0-brightgreen?logo=mongodb)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-red?logo=sqlite)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ---

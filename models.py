@@ -18,14 +18,33 @@ class User(db.Model):
     phone         = db.Column(db.String(20))
     created_at    = db.Column(db.DateTime, default=datetime.utcnow)
 
+import math
+
+def haversine(lat1, lon1, lat2, lon2):
+    """Calculate distance in kilometers between two GPS coordinates using Haversine formula."""
+    try:
+        R = 6371.0
+        dlat = math.radians(float(lat2) - float(lat1))
+        dlon = math.radians(float(lon2) - float(lon1))
+        a = math.sin(dlat / 2)**2 + math.cos(math.radians(float(lat1))) * math.cos(math.radians(float(lat2))) * math.sin(dlon / 2)**2
+        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+        return round(R * c, 2)
+    except (ValueError, TypeError):
+        return 0.0
+
 class Garage(db.Model):
     __tablename__    = 'garages'
     id               = db.Column(db.Integer, primary_key=True)
     owner_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     name             = db.Column(db.String(120), nullable=False)
     address          = db.Column(db.String(200))
-    city             = db.Column(db.String(80))
+    city             = db.Column(db.String(80), default='Pusad')
+    pincode          = db.Column(db.String(10), default='445204')
     phone            = db.Column(db.String(20))
+    lat              = db.Column(db.Float, default=19.9100) # Pusad center latitude
+    lng              = db.Column(db.Float, default=77.5700) # Pusad center longitude
+    vehicle_type     = db.Column(db.String(30), default='Both') # 'Car', 'Bike', 'Both'
+    is_emergency_available = db.Column(db.Boolean, default=True)
     services         = db.Column(db.JSON, default=list)
     operating_hours  = db.Column(db.String(80))
     is_approved      = db.Column(db.Boolean, default=False)
@@ -33,6 +52,46 @@ class Garage(db.Model):
     commission_rate  = db.Column(db.Float, default=0.15)
     created_at       = db.Column(db.DateTime, default=datetime.utcnow)
     owner            = db.relationship('User', foreign_keys=[owner_id])
+
+class EmergencyRequest(db.Model):
+    __tablename__       = 'emergency_requests'
+    id                  = db.Column(db.Integer, primary_key=True)
+    customer_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    customer_name       = db.Column(db.String(120), nullable=False)
+    customer_phone      = db.Column(db.String(20), nullable=False)
+    vehicle_type        = db.Column(db.String(20), default='Car') # 'Car' or 'Bike'
+    make_model          = db.Column(db.String(100))
+    problem_description = db.Column(db.Text)
+    lat                 = db.Column(db.Float, nullable=False)
+    lng                 = db.Column(db.Float, nullable=False)
+    address_landmark    = db.Column(db.String(200))
+    status              = db.Column(db.String(30), default='Pending') # 'Pending', 'Assigned', 'Resolved', 'Cancelled'
+    assigned_garage_id  = db.Column(db.Integer, db.ForeignKey('garages.id'), nullable=True)
+    created_at          = db.Column(db.DateTime, default=datetime.utcnow)
+    garage              = db.relationship('Garage')
+
+class SubscriptionPlan(db.Model):
+    __tablename__   = 'subscription_plans'
+    id              = db.Column(db.Integer, primary_key=True)
+    name            = db.Column(db.String(100), nullable=False)
+    code            = db.Column(db.String(50), unique=True, nullable=False)
+    vehicle_type    = db.Column(db.String(30), default='Car')
+    price           = db.Column(db.Float, nullable=False)
+    validity_months = db.Column(db.Integer, default=12)
+    features        = db.Column(db.JSON, default=list)
+    badge_color     = db.Column(db.String(30), default='primary')
+    created_at      = db.Column(db.DateTime, default=datetime.utcnow)
+
+class UserSubscription(db.Model):
+    __tablename__   = 'user_subscriptions'
+    id              = db.Column(db.Integer, primary_key=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    plan_id         = db.Column(db.Integer, db.ForeignKey('subscription_plans.id'), nullable=False)
+    start_date      = db.Column(db.DateTime, default=datetime.utcnow)
+    end_date        = db.Column(db.DateTime)
+    status          = db.Column(db.String(20), default='Active')
+    user            = db.relationship('User')
+    plan            = db.relationship('SubscriptionPlan')
 
 class Booking(db.Model):
     __tablename__       = 'bookings'

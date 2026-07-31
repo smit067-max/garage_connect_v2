@@ -1,34 +1,53 @@
 {% extends 'base.html' %}
 {% block title %}{{ garage.name }} Dashboard{% endblock %}
 {% block content %}
-<div class="container">
-    <h2>{{ garage.name }} Dashboard <span class="stars">{{ stats.avg_rating }} &#9733;</span></h2>
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="badge-accepted mb-2">🔧 Workshop Operations</span>
+            <h1 class="font-outfit text-gradient mb-1" style="font-size: 2.4rem;">{{ garage.name }} Dashboard</h1>
+            <p class="text-muted mb-0"><i class="fas fa-map-marker-alt text-primary"></i> {{ garage.address }}, Pusad 445204</p>
+        </div>
+        <span class="font-weight-bold" style="color: #facc15; font-size: 1.3rem;">★ {{ stats.avg_rating }} Rating</span>
+    </div>
 
-    <div class="dashboard-grid grid-4">
-        <div class="kpi-card" style="border-left: 4px solid orange;">
-            <i class="fa fa-briefcase"></i>
-            <span class="kpi-value">{{ stats.active_jobs }}</span>
-            <span class="kpi-label">Active Jobs</span>
+    <!-- KPI Grid -->
+    <div class="grid-4 gap-4 mb-4" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-warning);">
+            <div style="font-size: 2.2rem; color: var(--accent-warning);"><i class="fas fa-briefcase"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Active Jobs</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">{{ stats.active_jobs }}</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid green;">
-            <i class="fa fa-check-circle"></i>
-            <span class="kpi-value">{{ stats.completed_today }}</span>
-            <span class="kpi-label">Completed Today</span>
+
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-success);">
+            <div style="font-size: 2.2rem; color: var(--accent-success);"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Completed Today</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">{{ stats.completed_today }}</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid teal;">
-            <i class="fa fa-rupee-sign"></i>
-            <span class="kpi-value">&#8377;{{ stats.monthly_revenue }}</span>
-            <span class="kpi-label">Monthly Revenue</span>
+
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-secondary);">
+            <div style="font-size: 2.2rem; color: var(--accent-secondary);"><i class="fas fa-rupee-sign"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Monthly Revenue</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">₹{{ "{:,.2f}".format(stats.monthly_revenue) }}</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid yellow;">
-            <i class="fa fa-star"></i>
-            <span class="kpi-value">{{ stats.avg_rating }}</span>
-            <span class="kpi-label">Avg Rating</span>
+
+        <div class="card p-4 d-flex align-items-center gap-3" style="background: var(--glass-bg); border-left: 4px solid var(--accent-primary);">
+            <div style="font-size: 2.2rem; color: var(--accent-primary);"><i class="fas fa-star"></i></div>
+            <div>
+                <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.75rem;">Average Rating</small>
+                <span class="font-outfit font-weight-bold" style="font-size: 1.6rem; color: var(--text-primary);">{{ stats.avg_rating }} ★</span>
+            </div>
         </div>
     </div>
 
-    <div class="flex-between" style="margin-top: 20px; margin-bottom: 20px;">
-        <div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex gap-3">
             <a href="{{ url_for('garage_analytics') }}" class="btn-secondary">View Analytics</a>
             <a href="{{ url_for('inventory') }}" class="btn-secondary">Manage Inventory</a>
         </div>
@@ -38,59 +57,58 @@
     </div>
 
     {% if low_stock_items %}
-    <div class="card" style="border-left: 4px solid red; background-color: #fff3f3;">
-        <h4><i class="fa fa-exclamation-triangle"></i> Low Stock Alert: {{ low_stock_items|length }} items need restocking</h4>
-        <ul>
+    <div class="card p-4 mb-4" style="border-left: 4px solid var(--accent-danger); background: rgba(239, 68, 68, 0.08);">
+        <h4 class="mb-2 text-danger"><i class="fas fa-exclamation-triangle"></i> Low Stock Alert: {{ low_stock_items|length }} items need restocking</h4>
+        <ul class="mb-3 text-muted">
             {% for item in low_stock_items %}
-            <li>{{ item.name }} (Quantity: {{ item.quantity }})</li>
+            <li>{{ item.name }} (Current Quantity: <strong>{{ item.quantity }}</strong>)</li>
             {% endfor %}
         </ul>
-        <a href="{{ url_for('inventory') }}">Go to Inventory</a>
+        <a href="{{ url_for('inventory') }}" class="btn-secondary btn-sm">Go to Inventory &rarr;</a>
     </div>
     {% endif %}
 
     <div class="job-queue">
-        <h3>Job Queue</h3>
-        <div class="tabs">
-            <button class="active">All</button>
-            <button>Pending</button>
-            <button>Accepted</button>
-            <button>In Progress</button>
-            <button>Completed</button>
-        </div>
+        <h3 class="font-outfit mb-3">Job Queue</h3>
 
         {% if bookings %}
+            <div class="grid-2 gap-4">
             {% for booking in bookings %}
-            <div class="booking-card card">
-                <h4>{{ booking.customer_name }} - {{ booking.make }} {{ booking.model }} ({{ booking.year }})</h4>
-                <p><strong>Service:</strong> {{ booking.service_type }}</p>
-                <p><strong>Problem:</strong> {{ booking.problem_description|truncate(50) }}</p>
-                <p><strong>Date:</strong> {{ booking.scheduled_date }}</p>
-                <span class="badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+            <div class="booking-card card p-4" style="background: var(--glass-bg);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h4 class="mb-1" style="font-size: 1.15rem; color: var(--text-primary);">{{ booking.customer_name }} — {{ booking.make }} {{ booking.model }} ({{ booking.year }})</h4>
+                    <span class="badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+                </div>
+                <p class="text-muted text-sm mb-1"><strong>Service:</strong> {{ booking.service_type }}</p>
+                <p class="text-muted text-sm mb-1"><strong>Problem:</strong> {{ booking.problem_description|truncate(60) }}</p>
+                <p class="text-muted text-sm mb-3"><strong>Scheduled Date:</strong> {{ booking.scheduled_date }}</p>
 
-                <div style="margin-top: 10px;">
+                <div class="pt-3 border-top" style="border-color: var(--glass-border) !important;">
                     {% if booking.status == 'Pending' %}
-                    <form action="{{ url_for('accept_booking', id=booking.id) }}" method="POST" style="display:inline;">
-                        <button type="submit" class="btn-primary">Accept</button>
-                    </form>
-                    <form action="#" method="POST" style="display:inline;">
-                        <button type="submit" class="btn-danger">Reject</button>
-                    </form>
+                    <div class="d-flex gap-2">
+                        <form action="{{ url_for('accept_booking', id=booking.id) }}" method="POST" class="d-inline flex-fill">
+                            <button type="submit" class="btn-primary" style="width: 100%;">Accept Job</button>
+                        </form>
+                        <form action="#" method="POST" class="d-inline">
+                            <button type="submit" class="btn-danger">Reject</button>
+                        </form>
+                    </div>
                     {% elif booking.status == 'Accepted' %}
-                    <form action="{{ url_for('start_booking', id=booking.id) }}" method="POST" style="display:inline;">
-                        <button type="submit" class="btn-primary">Start Work</button>
+                    <form action="{{ url_for('start_booking', id=booking.id) }}" method="POST">
+                        <button type="submit" class="btn-primary" style="width: 100%;">Start Work</button>
                     </form>
                     {% elif booking.status == 'In Progress' %}
-                    <a href="{{ url_for('complete_booking', id=booking.id) }}" class="btn-primary">Complete Job</a>
+                    <a href="{{ url_for('complete_booking', id=booking.id) }}" class="btn-primary text-center" style="display: block; width: 100%;">Complete Job</a>
                     {% elif booking.status == 'Completed' %}
-                    <p><strong>Price:</strong> &#8377;{{ booking.total_price }}</p>
+                    <p class="text-success font-weight-bold mb-0">Total Collected: ₹{{ booking.total_price }}</p>
                     {% endif %}
                 </div>
             </div>
             {% endfor %}
+            </div>
         {% else %}
-            <div class="empty-state">
-                <p>No bookings found.</p>
+            <div class="empty-state text-center card p-5">
+                <p class="text-muted mb-0">No active bookings found.</p>
             </div>
         {% endif %}
     </div>
