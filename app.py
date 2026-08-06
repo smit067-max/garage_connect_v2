@@ -435,7 +435,7 @@ def api_analytics():
 # ----------------- SOS ROUTES -----------------
 @app.route('/sos')
 def sos_page():
-    return render_template('sos.html')
+    return render_template('sos.html', google_maps_key=os.environ.get('GOOGLE_MAPS_KEY', ''))
 
 @csrf.exempt
 @app.route('/api/sos/nearby')

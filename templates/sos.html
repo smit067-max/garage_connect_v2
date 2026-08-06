@@ -91,6 +91,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyChK1g_8FLjGSY4W4KvDZ7XG6H_1Nk8q8U&callback=initMap" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_key }}&callback=initMap" async defer></script>
 <script src="{{ url_for('static', filename='js/sos.js') }}"></script>
 {% endblock %}
