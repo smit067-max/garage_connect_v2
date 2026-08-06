@@ -197,7 +197,42 @@ def garage_dashboard():
         
     bookings = models.find_bookings_by_garage(mongo.db, garage['_id'])
     low_stock_items = models.get_low_stock_items(mongo.db, garage['_id'])
-    stats = analytics.get_kpi_summary(mongo.db, garage['_id'], 'month')
+    kpi = analytics.get_kpi_summary(mongo.db, garage['_id'], 'month')
+    
+    # Dashboard-specific stats
+    from datetime import datetime
+    now = datetime.utcnow()
+    today_start = datetime(now.year, now.month, now.day)
+    month_start = datetime(now.year, now.month, 1)
+    
+    active_jobs = mongo.db.bookings.count_documents({
+        'garage_id': garage['_id'],
+        'status': {'$in': ['Pending', 'Accepted', 'In Progress']}
+    })
+    completed_today = mongo.db.bookings.count_documents({
+        'garage_id': garage['_id'],
+        'status': 'Completed',
+        'completed_at': {'$gte': today_start}
+    })
+    
+    # Monthly revenue from completed bookings
+    monthly_pipeline = [
+        {'$match': {
+            'garage_id': garage['_id'],
+            'status': 'Completed',
+            'completed_at': {'$gte': month_start}
+        }},
+        {'$group': {'_id': None, 'total': {'$sum': '$total_price'}}}
+    ]
+    monthly_result = list(mongo.db.bookings.aggregate(monthly_pipeline))
+    monthly_revenue = monthly_result[0]['total'] if monthly_result else 0
+    
+    stats = {
+        'active_jobs': active_jobs,
+        'completed_today': completed_today,
+        'monthly_revenue': f"{monthly_revenue:,.0f}",
+        'avg_rating': garage.get('rating', 0)
+    }
     
     return render_template('garage_dashboard.html', garage=garage, bookings=bookings, low_stock_items=low_stock_items, stats=stats)
 
@@ -396,6 +431,51 @@ def api_analytics():
         "parts_usage": analytics.get_parts_usage(mongo.db, g_id, period),
         "peak_days": analytics.get_peak_days(mongo.db, g_id, period)
     })
+
+# ----------------- SOS ROUTES -----------------
+@app.route('/sos')
+def sos_page():
+    return render_template('sos.html')
+
+@csrf.exempt
+@app.route('/api/sos/nearby')
+def api_sos_nearby():
+    lat = request.args.get('lat', type=float)
+    lng = request.args.get('lng', type=float)
+    radius = request.args.get('radius', 25, type=int)
+    
+    if not lat or not lng:
+        return jsonify({'error': 'lat and lng are required'}), 400
+    
+    try:
+        garages = models.find_nearby_garages(mongo.db, lng, lat, radius)
+        # Convert any remaining non-serializable fields
+        for g in garages:
+            for key, val in list(g.items()):
+                if hasattr(val, 'isoformat'):
+                    g[key] = val.isoformat()
+        return jsonify({'garages': garages, 'count': len(garages)})
+    except Exception as e:
+        print(f'SOS API Error: {e}')
+        return jsonify({'error': str(e), 'garages': [], 'count': 0}), 500
+
+@csrf.exempt
+@app.route('/api/sos/emergency-book', methods=['POST'])
+def api_sos_emergency_book():
+    data = request.get_json()
+    garage_id = data.get('garage_id')
+    phone = data.get('phone')
+    vehicle_info = data.get('vehicle_info', {})
+    problem = data.get('problem', 'Emergency roadside assistance needed')
+    location = data.get('location', {})
+    
+    if not garage_id or not phone:
+        return jsonify({'error': 'garage_id and phone are required'}), 400
+    
+    booking_id = models.create_emergency_booking(
+        mongo.db, garage_id, phone, vehicle_info, problem, location
+    )
+    return jsonify({'success': True, 'booking_id': str(booking_id), 'message': 'Emergency booking created! The garage has been notified.'})
 
 if __name__ == '__main__':
     train_model()

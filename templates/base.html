@@ -38,6 +38,7 @@
                 {% else %}
                     <li><a href="{{ url_for('garages') }}">Browse Garages</a></li>
                 {% endif %}
+                <li><a href="{{ url_for('sos_page') }}" class="sos-nav-btn">🆘 SOS</a></li>
             </ul>
             <div class="nav-auth">
                 {% if current_user.is_authenticated %}

@@ -37,14 +37,14 @@
     </div>
 
     {% if low_stock_items %}
-    <div class="card" style="border-left: 4px solid red; background-color: #fff3f3;">
-        <h4><i class="fa fa-exclamation-triangle"></i> Low Stock Alert: {{ low_stock_items|length }} items need restocking</h4>
-        <ul>
+    <div class="card" style="border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);">
+        <h4 style="color: #ef4444; margin-bottom: 10px;"><i class="fa fa-exclamation-triangle"></i> Low Stock Alert: {{ low_stock_items|length }} items need restocking</h4>
+        <ul style="list-style: none; padding: 0; margin: 0 0 10px;">
             {% for item in low_stock_items %}
-            <li>{{ item.name }} (Quantity: {{ item.quantity }})</li>
+            <li style="color: #f8fafc; padding: 4px 0;">⚠️ {{ item.name }} — <span style="color: #ef4444; font-weight: 600;">Only {{ item.quantity }} left</span></li>
             {% endfor %}
         </ul>
-        <a href="{{ url_for('inventory') }}">Go to Inventory</a>
+        <a href="{{ url_for('inventory') }}" style="color: #f97316; font-weight: 600;">Go to Inventory →</a>
     </div>
     {% endif %}
 

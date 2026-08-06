@@ -32,7 +32,7 @@ def verify_password(stored_hash, password):
     return bcrypt.checkpw(password.encode('utf-8'), stored_hash)
 
 # Garages
-def create_garage(db, owner_id, name, address, city, phone, services, operating_hours):
+def create_garage(db, owner_id, name, address, city, phone, services, operating_hours, latitude=None, longitude=None):
     garage_doc = {
         "owner_id": ObjectId(owner_id),
         "name": name,
@@ -46,6 +46,13 @@ def create_garage(db, owner_id, name, address, city, phone, services, operating_
         "commission_rate": 0.15,
         "created_at": datetime.utcnow()
     }
+    
+    if latitude and longitude:
+        garage_doc['location'] = {
+            'type': 'Point',
+            'coordinates': [float(longitude), float(latitude)]  # GeoJSON is [lng, lat]
+        }
+        
     result = db.garages.insert_one(garage_doc)
     return result.inserted_id
 
@@ -88,6 +95,32 @@ def update_garage_rating(db, garage_id):
         avg_rating = round(result[0]["avg_rating"], 1)
         db.garages.update_one({"_id": ObjectId(garage_id)}, {"$set": {"rating": avg_rating}})
 
+def find_nearby_garages(db, lng, lat, max_distance_km=25):
+    """Find approved garages near a location using MongoDB geospatial query."""
+    # Ensure 2dsphere index exists
+    db.garages.create_index([("location", "2dsphere")], background=True)
+    
+    pipeline = [
+        {
+            "$geoNear": {
+                "near": {"type": "Point", "coordinates": [float(lng), float(lat)]},
+                "distanceField": "distance_meters",
+                "maxDistance": max_distance_km * 1000,  # Convert km to meters
+                "spherical": True,
+                "query": {"is_approved": True, "location": {"$exists": True}}
+            }
+        },
+        {"$sort": {"distance_meters": 1}},
+        {"$limit": 20}
+    ]
+    results = list(db.garages.aggregate(pipeline))
+    # Add distance_km field for convenience
+    for r in results:
+        r['distance_km'] = round(r['distance_meters'] / 1000, 1)
+        r['_id'] = str(r['_id'])  # Convert ObjectId for JSON serialization
+        r['owner_id'] = str(r['owner_id'])  # Convert ObjectId
+    return results
+
 # Bookings
 def create_booking(db, customer_id, garage_id, service_type, vehicle_info, problem_description, ai_diagnosis, scheduled_date):
     booking_doc = {
@@ -100,6 +133,23 @@ def create_booking(db, customer_id, garage_id, service_type, vehicle_info, probl
         "scheduled_date": scheduled_date,
         "status": "Pending",
         "created_at": datetime.utcnow()
+    }
+    result = db.bookings.insert_one(booking_doc)
+    return result.inserted_id
+
+def create_emergency_booking(db, garage_id, phone, vehicle_info, problem_description, user_location):
+    """Create an emergency SOS booking (no login required)."""
+    booking_doc = {
+        'garage_id': ObjectId(garage_id),
+        'is_emergency': True,
+        'emergency_phone': phone,
+        'vehicle_info': vehicle_info,
+        'problem_description': problem_description,
+        'user_location': user_location,  # {lat, lng}
+        'service_type': 'Emergency Roadside',
+        'status': 'Pending',
+        'scheduled_date': datetime.utcnow().strftime('%Y-%m-%d'),
+        'created_at': datetime.utcnow()
     }
     result = db.bookings.insert_one(booking_doc)
     return result.inserted_id
