@@ -33,10 +33,13 @@
                 <div class="sos-radius-control">
                     <label>Search Radius:</label>
                     <select id="radius-select" onchange="if(window.userLat && window.userLng) fetchNearbyGarages(window.userLat, window.userLng, this.value)">
-                        <option value="5">5 km</option>
+                        <option value="1">1 km</option>
+                        <option value="2">2 km</option>
+                        <option value="5" selected>5 km</option>
                         <option value="10">10 km</option>
-                        <option value="25" selected>25 km</option>
+                        <option value="25">25 km</option>
                         <option value="50">50 km</option>
+                        <option value="500">500 km</option>
                     </select>
                 </div>
             </div>
@@ -92,5 +95,5 @@
 
 {% block extra_js %}
 <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_key }}&callback=initMap" async defer></script>
-<script src="{{ url_for('static', filename='js/sos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sos.js', v='4') }}"></script>
 {% endblock %}

@@ -164,7 +164,25 @@ class TestGarageBotSystem(unittest.TestCase):
         self.assertIsNotNone(learned_skill)
 
     def test_05_sos_nearby_and_emergency_book_bugfixes(self):
-        """Verify SOS nearby distance_km & emergency-book payload compatibility fixes."""
+        """Verify SOS strict radius filtering (1km vs 5km vs 50km), distance sorting, and booking payload fixes."""
+        # Inside Pusad: 1 km filter must return fewer garages than 5 km, sorted nearest-first
+        r1 = self.client.get("/api/sos/nearby?lat=19.910&lng=77.575&radius=1").get_json()
+        r5 = self.client.get("/api/sos/nearby?lat=19.910&lng=77.575&radius=5").get_json()
+        self.assertGreater(r1["count"], 0)
+        self.assertLess(r1["count"], r5["count"])
+        self.assertTrue(all(g["distance_km"] <= 1.0 for g in r1["garages"]))
+        dists_1km = [g["distance_km"] for g in r1["garages"]]
+        self.assertEqual(dists_1km, sorted(dists_1km))
+
+        # 10 km outside Pusad: 5 km must strictly return 0 + nearest_km, while 50 km returns all 12
+        out_5 = self.client.get("/api/sos/nearby?lat=20.000&lng=77.575&radius=5").get_json()
+        out_50 = self.client.get("/api/sos/nearby?lat=20.000&lng=77.575&radius=50").get_json()
+        self.assertEqual(out_5["count"], 0)
+        self.assertEqual(out_5["garages"], [])
+        self.assertIsNotNone(out_5["nearest_km"])
+        self.assertGreater(out_5["nearest_km"], 5.0)
+        self.assertGreater(out_50["count"], 0)
+
         near_resp = self.client.get("/api/sos/nearby?lat=19.9104&lng=77.5686&radius=25")
         self.assertEqual(near_resp.status_code, 200)
         near_data = near_resp.get_json()

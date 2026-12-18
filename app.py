@@ -486,15 +486,24 @@ def sos_page():
 def api_sos_nearby():
     lat = request.args.get('lat', type=float)
     lng = request.args.get('lng', type=float)
-    radius = request.args.get('radius', 25, type=int)
+    radius = request.args.get('radius', 25.0, type=float)
     service = request.args.get('service')
+    strict = request.args.get('strict', '1') != '0'
 
     if lat is None or lng is None:
         return jsonify({'error': 'lat and lng are required'}), 400
 
+    radius = max(0.5, min(radius, 5000.0))
+
     try:
         geo_res = agent_brain.find_ranked_nearby_garages(
-            mongo.db, lat=lat, lng=lng, service_needed=service, radius_km=radius, limit=20
+            mongo.db,
+            lat=lat,
+            lng=lng,
+            service_needed=service,
+            radius_km=radius,
+            limit=20,
+            strict_radius=strict,
         )
         garages_list = geo_res['garages']
         for g in garages_list:
@@ -504,6 +513,8 @@ def api_sos_nearby():
         return jsonify({
             'garages': garages_list,
             'count': len(garages_list),
+            'radius_km': radius,
+            'nearest_km': geo_res.get('nearest_km'),
             'used_fallback': geo_res['used_fallback'],
             'note': geo_res['note'],
         })

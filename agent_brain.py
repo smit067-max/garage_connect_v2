@@ -1176,41 +1176,65 @@ def find_ranked_nearby_garages(
     lat: Optional[float] = None,
     lng: Optional[float] = None,
     service_needed: Optional[str] = None,
-    radius_km: int = 25,
+    radius_km: float = 25,
     limit: int = 4,
+    strict_radius: bool = False,
 ) -> Dict[str, Any]:
     """
     Find & smart-rank nearby garages by matching service, proximity, open status, and rating.
-    Falls back gracefully to Haversine across all approved garages if user GPS is outside 25km radius.
+    When strict_radius=True (used by /api/sos/nearby), strictly enforces radius_km without
+    silently substituting out-of-range garages; instead reports nearest_km when 0 match.
     """
     if db is None:
-        return {"garages": [], "used_fallback": False, "note": "Database unavailable."}
+        return {"garages": [], "used_fallback": False, "nearest_km": None, "note": "Database unavailable."}
 
     garages: List[Dict[str, Any]] = []
     used_fallback = False
+    nearest_km: Optional[float] = None
 
     if lat is not None and lng is not None:
         try:
-            garages = models.find_nearby_garages(db, lng, lat, max_distance_km=radius_km)
+            garages = models.find_nearby_garages(db, lng, lat, max_distance_km=float(radius_km))
         except Exception:
             garages = []
 
-    if not garages:
-        used_fallback = True
+    if not garages and lat is not None and lng is not None:
+        # Compute closest garage distance across all approved garages for helpful UX / fallback
         all_garages = models.find_all_garages(db, approved_only=True)
+        with_dist: List[Dict[str, Any]] = []
         for g in all_garages:
             g_copy = {**g}
             g_copy["_id"] = str(g_copy["_id"])
             g_copy["owner_id"] = str(g_copy.get("owner_id", ""))
             coords = g_copy.get("location", {}).get("coordinates")
-            if lat is not None and lng is not None and coords and len(coords) == 2:
+            if coords and len(coords) == 2:
                 g_copy["distance_km"] = _haversine_km(lat, lng, coords[1], coords[0])
-            else:
-                g_copy["distance_km"] = None
+                with_dist.append(g_copy)
+        with_dist.sort(key=lambda item: item["distance_km"])
+        if with_dist:
+            nearest_km = with_dist[0]["distance_km"]
+        if not strict_radius:
+            used_fallback = True
+            garages = with_dist
+    elif not garages and not strict_radius:
+        used_fallback = True
+        for g in models.find_all_garages(db, approved_only=True):
+            g_copy = {**g}
+            g_copy["_id"] = str(g_copy["_id"])
+            g_copy["owner_id"] = str(g_copy.get("owner_id", ""))
+            g_copy["distance_km"] = None
             garages.append(g_copy)
 
+    if strict_radius and not garages:
+        note = (
+            f"0 garages found within {radius_km:g} km. Nearest partner garage is {nearest_km} km away."
+            if nearest_km is not None
+            else f"0 garages found within {radius_km:g} km."
+        )
+        return {"garages": [], "used_fallback": False, "nearest_km": nearest_km, "note": note}
+
     # Multi-criteria smart ranking
-    ranked: List[Tuple[float, Dict[str, Any]]] = []
+    ranked: List[Tuple[Tuple[float, ...], Dict[str, Any]]] = []
     service_lower = (service_needed or "").lower()
 
     for g in garages:
@@ -1221,16 +1245,21 @@ def find_ranked_nearby_garages(
         dist = g.get("distance_km")
         rating = float(g.get("rating") or 0.0)
 
-        score = 0.0
-        if offers_service:
-            score += 50.0
-        if is_24h:
-            score += 18.0
-        elif is_open:
-            score += 12.0
-        score += rating * 5.0
-        if dist is not None:
-            score -= min(dist, 50.0) * 1.4
+        if service_lower:
+            score = 0.0
+            if offers_service:
+                score += 50.0
+            if is_24h:
+                score += 18.0
+            elif is_open:
+                score += 12.0
+            score += rating * 5.0
+            if dist is not None:
+                score -= min(dist, 50.0) * 1.4
+            sort_key: Tuple[float, ...] = (-score, dist if dist is not None else 99999.0)
+        else:
+            # Pure SOS / proximity search: strictly sort nearest-first, breaking ties by rating
+            sort_key = (dist if dist is not None else 99999.0, -rating)
 
         coords = g.get("location", {}).get("coordinates", [])
         g_lat = coords[1] if len(coords) == 2 else None
@@ -1260,18 +1289,18 @@ def find_ranked_nearby_garages(
             "lng": g_lng,
             "maps_url": maps_url,
         }
-        ranked.append((score, formatted))
+        ranked.append((sort_key, formatted))
 
-    ranked.sort(key=lambda item: item[0], reverse=True)
+    ranked.sort(key=lambda item: item[0])
     top_garages = [item[1] for item in ranked[:limit]]
 
     note = ""
     if used_fallback and lat is not None and lng is not None and top_garages and top_garages[0].get("distance_km") is not None:
-        note = f"No garages within {radius_km} km — showing closest Pusad partner garages ({top_garages[0]['distance_km']} km away)."
+        note = f"No garages within {radius_km:g} km — showing closest Pusad partner garages ({top_garages[0]['distance_km']} km away)."
     elif lat is None or lng is None:
         note = "Showing top Pusad partner garages. Share GPS for live distance sorting."
 
-    return {"garages": top_garages, "used_fallback": used_fallback, "note": note}
+    return {"garages": top_garages, "used_fallback": used_fallback, "nearest_km": nearest_km, "note": note}
 
 
 # ----------------- IMAGE TELEMETRY INSPECTION -----------------

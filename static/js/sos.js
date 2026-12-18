@@ -1,5 +1,6 @@
 let map;
 let userMarker;
+let radiusCircle;
 let garageMarkers = [];
 
 const darkMapStyle = [
@@ -41,29 +42,31 @@ function locateUser() {
                 window.userLat = userLat;
                 window.userLng = userLng;
 
-                map.setCenter({lat: userLat, lng: userLng});
-                map.setZoom(13);
+                if (map) {
+                    map.setCenter({lat: userLat, lng: userLng});
+                    map.setZoom(13);
 
-                if (userMarker) {
-                    userMarker.setMap(null);
+                    if (userMarker) {
+                        userMarker.setMap(null);
+                    }
+
+                    // Add custom pulsing marker for user
+                    const userIcon = {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 10,
+                        fillColor: '#ef4444',
+                        fillOpacity: 1,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 3,
+                    };
+
+                    userMarker = new google.maps.Marker({
+                        position: {lat: userLat, lng: userLng},
+                        map: map,
+                        icon: userIcon,
+                        title: 'Your Location'
+                    });
                 }
-
-                // Add custom pulsing marker for user
-                const userIcon = {
-                    path: google.maps.SymbolPath.CIRCLE,
-                    scale: 10,
-                    fillColor: '#ef4444',
-                    fillOpacity: 1,
-                    strokeColor: '#ffffff',
-                    strokeWeight: 3,
-                };
-
-                userMarker = new google.maps.Marker({
-                    position: {lat: userLat, lng: userLng},
-                    map: map,
-                    icon: userIcon,
-                    title: 'Your Location'
-                });
 
                 locateBtn.innerHTML = '<i class="fas fa-crosshairs"></i> Update Location';
                 updateStatus('Found your location!', 'found');
@@ -81,15 +84,32 @@ function locateUser() {
     }
 }
 
-async function fetchNearbyGarages(lat, lng, radius) {
-    updateStatus('Searching for nearby garages...');
+async function fetchNearbyGarages(lat, lng, radius, strict = true) {
+    updateStatus(`Searching within ${radius} km...`);
     
-    // Clear existing garage markers
+    // Clear existing garage markers and radius circle
     garageMarkers.forEach(marker => marker.setMap(null));
     garageMarkers = [];
+    if (radiusCircle) {
+        radiusCircle.setMap(null);
+        radiusCircle = null;
+    }
+
+    if (map && window.google && google.maps) {
+        radiusCircle = new google.maps.Circle({
+            strokeColor: '#f97316',
+            strokeOpacity: 0.7,
+            strokeWeight: 2,
+            fillColor: '#f97316',
+            fillOpacity: 0.1,
+            map: map,
+            center: {lat: parseFloat(lat), lng: parseFloat(lng)},
+            radius: parseFloat(radius) * 1000
+        });
+    }
     
     try {
-        const response = await fetch(`/api/sos/nearby?lat=${lat}&lng=${lng}&radius=${radius}`);
+        const response = await fetch(`/api/sos/nearby?lat=${lat}&lng=${lng}&radius=${radius}&strict=${strict ? 1 : 0}`);
         const data = await response.json();
         const garages = data.garages || [];
         
@@ -97,55 +117,67 @@ async function fetchNearbyGarages(lat, lng, radius) {
         listContainer.innerHTML = ''; // Clear list
         
         if (!garages || garages.length === 0) {
+            const nearestNote = data.nearest_km != null
+                ? `<p>Nearest partner garage is <strong>${data.nearest_km} km</strong> away.</p>`
+                : `<p>Try increasing the search radius above.</p>`;
+            const expandBtn = data.nearest_km != null
+                ? `<button type="button" class="btn-primary" style="margin-top:0.8rem; padding:8px 16px;" onclick="fetchNearbyGarages(${lat}, ${lng}, ${radius}, false)">📍 Show Nearest Partner Garages (${data.nearest_km} km)</button>`
+                : '';
             listContainer.innerHTML = `
                 <div class="sos-empty-state">
                     <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
-                    <h4>No garages found</h4>
-                    <p>Try increasing the search radius.</p>
+                    <h4>0 garages within ${radius} km</h4>
+                    ${nearestNote}
+                    ${expandBtn}
                 </div>
             `;
-            updateStatus(`0 garages found within ${radius} km`, 'error');
+            if (map && radiusCircle) {
+                map.fitBounds(radiusCircle.getBounds());
+            }
+            updateStatus(data.note || `0 garages found within ${radius} km`, 'error');
             return;
         }
 
-        const bounds = new google.maps.LatLngBounds();
-        bounds.extend({lat: lat, lng: lng}); // include user location in bounds
+        const bounds = (map && window.google && google.maps) ? new google.maps.LatLngBounds() : null;
+        if (bounds) bounds.extend({lat: lat, lng: lng});
 
         garages.forEach(garage => {
             const gLat = garage.location.coordinates[1];
             const gLng = garage.location.coordinates[0];
             
-            const marker = new google.maps.Marker({
-                position: {lat: gLat, lng: gLng},
-                map: map,
-                icon: 'http://maps.google.com/mapfiles/ms/icons/orange-dot.png',
-                title: garage.name
-            });
-            garageMarkers.push(marker);
-            bounds.extend({lat: gLat, lng: gLng});
-            
             const rawKm = garage.distance_km ?? (garage.distance_meters != null ? (garage.distance_meters / 1000).toFixed(1) : (garage.distance != null ? (garage.distance / 1000).toFixed(1) : null));
             const distKm = rawKm !== null && rawKm !== undefined ? rawKm : 'Unknown';
             const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${gLat},${gLng}`;
-            
-            const infoWindow = new google.maps.InfoWindow({
-                content: `
-                    <div class="sos-info-window">
-                        <h4>${garage.name}</h4>
-                        <div class="distance">${distKm} km away</div>
-                        <div class="rating">⭐ ${garage.rating || 0}</div>
-                        <div class="actions">
-                            <a href="tel:${garage.phone}" class="sos-info-btn-call">📞 Call</a>
-                            <a href="${dirUrl}" target="_blank" class="sos-info-btn-dir">🗺️ Dir</a>
-                            <button onclick="openBookingModal('${garage._id}')" class="sos-info-btn-book">🚨 Book</button>
-                        </div>
-                    </div>
-                `
-            });
 
-            marker.addListener('click', () => {
-                infoWindow.open(map, marker);
-            });
+            if (map && window.google && google.maps) {
+                const marker = new google.maps.Marker({
+                    position: {lat: gLat, lng: gLng},
+                    map: map,
+                    icon: 'http://maps.google.com/mapfiles/ms/icons/orange-dot.png',
+                    title: garage.name
+                });
+                garageMarkers.push(marker);
+                bounds.extend({lat: gLat, lng: gLng});
+                
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div class="sos-info-window">
+                            <h4>${garage.name}</h4>
+                            <div class="distance">${distKm} km away</div>
+                            <div class="rating">⭐ ${garage.rating || 0}</div>
+                            <div class="actions">
+                                <a href="tel:${garage.phone}" class="sos-info-btn-call">📞 Call</a>
+                                <a href="${dirUrl}" target="_blank" class="sos-info-btn-dir">🗺️ Dir</a>
+                                <button onclick="openBookingModal('${garage._id}')" class="sos-info-btn-book">🚨 Book</button>
+                            </div>
+                        </div>
+                    `
+                });
+
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+            }
 
             // Add to sidebar
             const card = document.createElement('div');
@@ -165,8 +197,13 @@ async function fetchNearbyGarages(lat, lng, radius) {
             listContainer.appendChild(card);
         });
 
-        map.fitBounds(bounds);
-        updateStatus(`${garages.length} garages found within ${radius} km`, 'found');
+        if (map && bounds) {
+            map.fitBounds(bounds);
+        }
+        const statusMsg = strict
+            ? `${garages.length} garage${garages.length === 1 ? '' : 's'} found within ${radius} km`
+            : `${garages.length} closest partner garages shown (${garages[0].distance_km ?? '?'} km away)`;
+        updateStatus(statusMsg, 'found');
         
     } catch (error) {
         console.error('Error fetching garages:', error);
