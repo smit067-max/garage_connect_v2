@@ -124,7 +124,8 @@ async function fetchNearbyGarages(lat, lng, radius) {
             garageMarkers.push(marker);
             bounds.extend({lat: gLat, lng: gLng});
             
-            const distKm = garage.distance ? (garage.distance / 1000).toFixed(1) : 'Unknown';
+            const rawKm = garage.distance_km ?? (garage.distance_meters != null ? (garage.distance_meters / 1000).toFixed(1) : (garage.distance != null ? (garage.distance / 1000).toFixed(1) : null));
+            const distKm = rawKm !== null && rawKm !== undefined ? rawKm : 'Unknown';
             const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${gLat},${gLng}`;
             
             const infoWindow = new google.maps.InfoWindow({

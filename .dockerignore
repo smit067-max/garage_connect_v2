@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.env
+.env.example
+*.md
+node_modules/
+.vscode/
+.idea/

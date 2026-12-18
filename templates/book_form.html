@@ -57,7 +57,7 @@
                 
                 <div class="form-group mb-4">
                     <label class="font-weight-bold mb-2 d-block">Problem Description</label>
-                    <textarea name="problem_description" id="problem-description" class="form-control" style="width: 100%; padding: 10px; resize: vertical;" rows="4" placeholder="Describe the problem you're experiencing in detail..." required></textarea>
+                    <textarea name="problem_description" id="problem-description" class="form-control" style="width: 100%; padding: 10px; resize: vertical;" rows="4" placeholder="Describe the problem you're experiencing in detail..." required>{{ preselected_problem|default('') }}</textarea>
                 </div>
 
                 <div class="form-group mb-4">
@@ -65,7 +65,7 @@
                     <select name="service_type" id="service-type" class="form-control" style="width: 100%; padding: 10px;" required>
                         <option value="">Select a service...</option>
                         {% for service in services %}
-                        <option value="{{ service }}">{{ service }}</option>
+                        <option value="{{ service }}" {% if preselected_service and preselected_service == service %}selected{% endif %}>{{ service }}</option>
                         {% endfor %}
                     </select>
                 </div>

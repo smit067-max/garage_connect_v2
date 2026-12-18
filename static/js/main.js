@@ -193,11 +193,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateAiPanel(data) {
         const suggestionEl = document.getElementById('ai-service');
-        const confidenceBar = document.getElementById('ai-confidence');
+        const confidenceBar = document.getElementById('ai-confidence-bar') || document.getElementById('ai-confidence');
         const urgencyEl = document.getElementById('ai-urgency');
+        const predicted = data.predicted_service || data.suggested_service;
         
-        if (suggestionEl) suggestionEl.textContent = data.suggested_service;
-        if (confidenceBar) confidenceBar.style.width = `${data.confidence}%`;
+        if (suggestionEl) suggestionEl.textContent = predicted;
+        if (confidenceBar) {
+            const pct = data.confidence <= 1 ? Math.round(data.confidence * 100) : Math.round(data.confidence);
+            confidenceBar.style.width = `${pct}%`;
+        }
         if (urgencyEl) urgencyEl.textContent = data.urgency;
         
         const useBtn = document.getElementById('use-suggestion-btn');
@@ -205,10 +209,9 @@ document.addEventListener('DOMContentLoaded', () => {
             useBtn.onclick = () => {
                 const serviceSelect = document.getElementById('service-type');
                 if (serviceSelect) {
-                    // Find and select the option that matches
                     for(let i=0; i<serviceSelect.options.length; i++) {
-                        if(serviceSelect.options[i].text === data.suggested_service || 
-                           serviceSelect.options[i].value === data.suggested_service_id) {
+                        if(serviceSelect.options[i].text === predicted || 
+                           serviceSelect.options[i].value === (data.suggested_service_id || predicted)) {
                             serviceSelect.selectedIndex = i;
                             break;
                         }

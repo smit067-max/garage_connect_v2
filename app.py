@@ -1,6 +1,6 @@
 import os
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session, Response
 from flask_pymongo import PyMongo
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_wtf.csrf import CSRFProtect
@@ -9,6 +9,8 @@ from bson import ObjectId
 
 import models
 import analytics
+import agent_brain
+import sound_diagnosis
 from ai_diagnosis import train_model, diagnose
 from seed import seed_database
 
@@ -56,6 +58,7 @@ def role_required(role):
 def initialize():
     if not getattr(app, 'initialized', False):
         seed_database(mongo.db)
+        agent_brain.initialize_agent(mongo.db)
         app.initialized = True
 
 # ----------------- PUBLIC ROUTES -----------------
@@ -115,23 +118,27 @@ def logout():
 
 # ----------------- CUSTOMER ROUTES -----------------
 @app.route('/garages')
-@login_required
-@role_required('customer')
 def garages():
     city = request.args.get('city')
     search = request.args.get('search')
     garage_list = models.find_all_garages(mongo.db, city=city, search=search)
-    return render_template('garages.html', garages=garage_list)
+    all_cities = sorted({g.get('city') for g in models.find_all_garages(mongo.db) if g.get('city')})
+    for g in garage_list:
+        g['review_count'] = mongo.db.reviews.count_documents({'garage_id': g['_id']})
+    return render_template('garages.html', garages=garage_list, cities=all_cities, selected_city=city or '', search=search or '')
 
 @app.route('/garage/<id>')
-@login_required
-@role_required('customer')
 def garage_detail(id):
     garage = models.find_garage_by_id(mongo.db, id)
     if not garage:
         flash("Garage not found.", "error")
         return redirect(url_for('garages'))
     reviews = models.get_reviews_for_garage(mongo.db, id)
+    for r in reviews:
+        cust = models.find_user_by_id(mongo.db, r.get('customer_id'))
+        r['customer_name'] = (cust.get('full_name') or cust.get('username')) if cust else 'Verified Driver'
+        r['date'] = r['created_at'].strftime('%d %b %Y') if r.get('created_at') else ''
+    garage['review_count'] = len(reviews)
     return render_template('garage_detail.html', garage=garage, reviews=reviews)
 
 @app.route('/book/<garage_id>', methods=['GET', 'POST'])
@@ -149,17 +156,44 @@ def book_repair(garage_id):
             'make': request.form.get('make', ''),
             'model': request.form.get('model', ''),
             'year': request.form.get('year', ''),
-            'reg_number': request.form.get('reg_number', '')
+            'reg_number': request.form.get('reg_number') or request.form.get('registration_number', '')
         }
         problem_description = request.form.get('problem_description')
         scheduled_date = request.form.get('scheduled_date')
         
-        ai_diag = diagnose(problem_description)
+        ai_diag = diagnose(problem_description, db=mongo.db)
         models.create_booking(mongo.db, current_user.id, garage_id, service_type, vehicle_info, problem_description, ai_diag, scheduled_date)
+
+        # Feed confirmed booking back into the Self-Improving Brain + Vehicle Memory
+        if service_type in agent_brain.VALID_SERVICES and problem_description:
+            try:
+                was_corr = ai_diag.get('predicted_service') != service_type
+                agent_brain.text_brain.learn_from_feedback(
+                    mongo.db, problem_description, service_type, source="booking_confirmation", was_correction=was_corr
+                )
+                agent_brain.crystallize_skill_from_case(
+                    mongo.db, problem_description, service_type, vehicle_info=vehicle_info, was_correction=was_corr
+                )
+            except Exception:
+                pass
+        agent_brain.update_user_memory(
+            mongo.db,
+            f"user:{current_user.id}",
+            vehicle_updates={k: v for k, v in vehicle_info.items() if v},
+        )
+
         flash("Booking created successfully.", "success")
         return redirect(url_for('my_bookings'))
-        
-    return render_template('book_form.html', garage=garage, services=garage.get('services', []))
+
+    preselected_service = request.args.get('service', '')
+    preselected_problem = request.args.get('problem', '')
+    return render_template(
+        'book_form.html',
+        garage=garage,
+        services=garage.get('services', []),
+        preselected_service=preselected_service,
+        preselected_problem=preselected_problem,
+    )
 
 @app.route('/my-bookings')
 @login_required
@@ -196,6 +230,16 @@ def garage_dashboard():
         return redirect(url_for('register_garage'))
         
     bookings = models.find_bookings_by_garage(mongo.db, garage['_id'])
+    for b in bookings:
+        if b.get('is_emergency'):
+            b['customer_name'] = f"SOS ({b.get('emergency_phone', 'Roadside')})"
+        elif not b.get('customer_name') and b.get('customer_id'):
+            cust = models.find_user_by_id(mongo.db, b['customer_id'])
+            b['customer_name'] = (cust.get('full_name') or cust.get('username')) if cust else 'Customer'
+        elif not b.get('customer_name'):
+            b['customer_name'] = 'Customer'
+        if not isinstance(b.get('vehicle_info'), dict):
+            b['vehicle_info'] = {'make': str(b.get('vehicle_info') or 'Vehicle'), 'model': '', 'year': ''}
     low_stock_items = models.get_low_stock_items(mongo.db, garage['_id'])
     kpi = analytics.get_kpi_summary(mongo.db, garage['_id'], 'month')
     
@@ -410,9 +454,9 @@ def reject_garage(garage_id):
 @app.route('/api/diagnose', methods=['POST'])
 @csrf.exempt
 def api_diagnose():
-    data = request.get_json()
+    data = request.get_json() or {}
     text = data.get('text', '')
-    result = diagnose(text)
+    result = diagnose(text, db=mongo.db)
     return jsonify(result)
 
 @app.route('/api/garage/analytics')
@@ -437,46 +481,301 @@ def api_analytics():
 def sos_page():
     return render_template('sos.html', google_maps_key=os.environ.get('GOOGLE_MAPS_KEY', ''))
 
-@csrf.exempt
 @app.route('/api/sos/nearby')
+@csrf.exempt
 def api_sos_nearby():
     lat = request.args.get('lat', type=float)
     lng = request.args.get('lng', type=float)
     radius = request.args.get('radius', 25, type=int)
-    
-    if not lat or not lng:
+    service = request.args.get('service')
+
+    if lat is None or lng is None:
         return jsonify({'error': 'lat and lng are required'}), 400
-    
+
     try:
-        garages = models.find_nearby_garages(mongo.db, lng, lat, radius)
-        # Convert any remaining non-serializable fields
-        for g in garages:
-            for key, val in list(g.items()):
-                if hasattr(val, 'isoformat'):
-                    g[key] = val.isoformat()
-        return jsonify({'garages': garages, 'count': len(garages)})
+        geo_res = agent_brain.find_ranked_nearby_garages(
+            mongo.db, lat=lat, lng=lng, service_needed=service, radius_km=radius, limit=20
+        )
+        garages_list = geo_res['garages']
+        for g in garages_list:
+            if g.get('lat') is not None and g.get('lng') is not None:
+                g['location'] = {'type': 'Point', 'coordinates': [g['lng'], g['lat']]}
+                g['distance'] = (g['distance_km'] or 0) * 1000
+        return jsonify({
+            'garages': garages_list,
+            'count': len(garages_list),
+            'used_fallback': geo_res['used_fallback'],
+            'note': geo_res['note'],
+        })
     except Exception as e:
         print(f'SOS API Error: {e}')
         return jsonify({'error': str(e), 'garages': [], 'count': 0}), 500
 
-@csrf.exempt
 @app.route('/api/sos/emergency-book', methods=['POST'])
+@csrf.exempt
 def api_sos_emergency_book():
-    data = request.get_json()
+    data = request.get_json() or {}
     garage_id = data.get('garage_id')
     phone = data.get('phone')
-    vehicle_info = data.get('vehicle_info', {})
-    problem = data.get('problem', 'Emergency roadside assistance needed')
-    location = data.get('location', {})
-    
+    problem = data.get('problem') or 'Emergency roadside assistance needed'
+
+    # Support both {vehicle_info: {make, model}} and sos.js {vehicle: "Maruti Swift"}
+    raw_vehicle = data.get('vehicle_info') or data.get('vehicle') or {}
+    if isinstance(raw_vehicle, str):
+        parts = raw_vehicle.strip().split(' ', 1)
+        vehicle_info = {
+            'make': parts[0] if parts and parts[0] else 'Vehicle',
+            'model': parts[1] if len(parts) > 1 else '',
+            'year': '',
+        }
+    elif isinstance(raw_vehicle, dict):
+        vehicle_info = raw_vehicle
+    else:
+        vehicle_info = {}
+
+    # Support both {location: {lat, lng}} and sos.js {lat, lng}
+    location = data.get('location') or {}
+    if not location and (data.get('lat') or data.get('lng')):
+        location = {'lat': data.get('lat'), 'lng': data.get('lng')}
+
     if not garage_id or not phone:
         return jsonify({'error': 'garage_id and phone are required'}), 400
-    
+
     booking_id = models.create_emergency_booking(
         mongo.db, garage_id, phone, vehicle_info, problem, location
     )
-    return jsonify({'success': True, 'booking_id': str(booking_id), 'message': 'Emergency booking created! The garage has been notified.'})
+    return jsonify({
+        'success': True,
+        'booking_id': str(booking_id),
+        'message': 'Emergency booking created! The garage has been notified.',
+    })
+
+# ----------------- HERMES-STYLE SELF-IMPROVING AGENT ROUTES -----------------
+def _get_active_user_id():
+    return current_user.id if current_user.is_authenticated else None
+
+
+@app.route('/api/chatbot', methods=['POST'])
+@csrf.exempt
+def api_chatbot():
+    data = request.get_json() or {}
+    user_message = (data.get('message') or '').strip()
+    user_image = data.get('image')
+    image_cues = data.get('image_cues')
+    location = data.get('location')
+    session_id = (data.get('session_id') or '').strip() or f"anon_{request.remote_addr or 'local'}"
+
+    if not user_message and not user_image:
+        return jsonify({'error': 'Please describe your car issue, upload a photo, or record a sound.'}), 400
+
+    try:
+        result = agent_brain.run_agent_turn(
+            mongo.db,
+            session_id=session_id,
+            user_message=user_message,
+            user_id=_get_active_user_id(),
+            location=location,
+            image_b64=user_image,
+            image_cues=image_cues,
+        )
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': f'Agent processing error: {str(e)}'}), 500
+
+
+@app.route('/api/chatbot/analyze-sound', methods=['POST'])
+@csrf.exempt
+def api_chatbot_analyze_sound():
+    import base64
+
+    session_id = ''
+    user_message = ''
+    location = None
+    wav_bytes = b''
+
+    if request.content_type and 'multipart/form-data' in request.content_type:
+        audio_file = request.files.get('audio')
+        session_id = (request.form.get('session_id') or '').strip()
+        user_message = (request.form.get('message') or '').strip()
+        lat = request.form.get('lat', type=float)
+        lng = request.form.get('lng', type=float)
+        if lat is not None and lng is not None:
+            location = {'lat': lat, 'lng': lng}
+        if audio_file:
+            wav_bytes = audio_file.read()
+    else:
+        data = request.get_json() or {}
+        session_id = (data.get('session_id') or '').strip()
+        user_message = (data.get('message') or '').strip()
+        location = data.get('location')
+        audio_b64 = data.get('audio_base64') or ''
+        if ',' in audio_b64:
+            audio_b64 = audio_b64.split(',', 1)[1]
+        if audio_b64:
+            wav_bytes = base64.b64decode(audio_b64)
+
+    session_id = session_id or f"anon_{request.remote_addr or 'local'}"
+    if not wav_bytes:
+        return jsonify({'error': 'No audio recording received. Please record or upload a WAV/MP3 car sound clip.'}), 400
+
+    try:
+        sound_res = sound_diagnosis.sound_engine.predict_wav(wav_bytes, db=mongo.db)
+        query_label = user_message or f"Analyzed recorded car sound ({sound_res['fault_label']})"
+        result = agent_brain.run_agent_turn(
+            mongo.db,
+            session_id=session_id,
+            user_message=query_label,
+            user_id=_get_active_user_id(),
+            location=location,
+            sound_result=sound_res,
+        )
+        return jsonify(result)
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        return jsonify({'error': f'Acoustic analysis error: {str(e)}'}), 500
+
+
+@app.route('/api/chatbot/demo-sound/<fault_slug>')
+def api_chatbot_demo_sound(fault_slug):
+    slug_map = {
+        'brake_squeal': 'Brake Squeal / Grinding',
+        'engine_knock': 'Engine Knocking / Misfire',
+        'starter_click': 'Starter Clicking / Weak Battery',
+        'belt_chirp': 'Belt Chirp / Alternator Whine',
+        'ac_rattle': 'AC Compressor / Blower Rattle',
+        'coolant_hiss': 'Coolant / Air Hiss',
+        'suspension_clunk': 'Suspension Clunk / Bearing Hum',
+        'clutch_grind': 'Clutch / Gearbox Grind',
+    }
+    fault_label = slug_map.get(fault_slug)
+    if not fault_label:
+        return jsonify({'error': 'Unknown sound preset'}), 404
+    wav_bytes = sound_diagnosis.synthesize_fault_audio(fault_label, duration=2.4)
+    return Response(wav_bytes, mimetype='audio/wav')
+
+
+@app.route('/api/chatbot/feedback', methods=['POST'])
+@csrf.exempt
+def api_chatbot_feedback():
+    data = request.get_json() or {}
+    problem_text = (data.get('problem_text') or '').strip()
+    actual_service = (data.get('actual_service') or data.get('predicted_service') or '').strip()
+    was_accurate = bool(data.get('was_accurate', True))
+    sound_features = data.get('sound_features')
+
+    if not actual_service or actual_service not in agent_brain.VALID_SERVICES:
+        return jsonify({'error': 'Please choose a valid service category for learning.'}), 400
+
+    try:
+        updated_text_stats = None
+        if problem_text and len(problem_text) >= 3:
+            updated_text_stats = agent_brain.text_brain.learn_from_feedback(
+                mongo.db,
+                problem_text,
+                actual_service,
+                source='chatbot_feedback',
+                was_correction=not was_accurate,
+            )
+            agent_brain.crystallize_skill_from_case(
+                mongo.db,
+                problem_text,
+                actual_service,
+                was_correction=not was_accurate,
+            )
+
+        updated_sound_stats = None
+        if sound_features and isinstance(sound_features, list) and len(sound_features) == 20:
+            updated_sound_stats = sound_diagnosis.sound_engine.learn_from_feedback(
+                mongo.db, sound_features, actual_service, notes=problem_text[:100]
+            )
+
+        return jsonify({
+            'success': True,
+            'message': f"Learned! Brain evolved to v{agent_brain.text_brain.version} ({agent_brain.text_brain.accuracy}% text CV accuracy).",
+            'text_stats': updated_text_stats,
+            'sound_stats': updated_sound_stats,
+            'brain_stats': agent_brain.get_brain_overview(mongo.db),
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/chatbot/memory', methods=['GET', 'POST', 'DELETE'])
+@csrf.exempt
+def api_chatbot_memory():
+    session_id = request.args.get('session_id') or (request.get_json(silent=True) or {}).get('session_id') or ''
+    user_id = _get_active_user_id()
+
+    if request.method == 'GET':
+        memory = agent_brain.load_user_memory(mongo.db, session_id=session_id, user_id=user_id)
+        messages = agent_brain.load_session_messages(mongo.db, session_id)
+        return jsonify({
+            'memory': memory,
+            'messages': messages,
+            'brain_stats': agent_brain.get_brain_overview(mongo.db),
+        })
+
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        memory = agent_brain.load_user_memory(mongo.db, session_id=session_id, user_id=user_id)
+        vehicle_updates = data.get('vehicle') or {}
+        city = data.get('city')
+        location = data.get('location')
+        updated = agent_brain.update_user_memory(
+            mongo.db, memory['owner_key'], vehicle_updates=vehicle_updates, location=location, city=city
+        )
+        return jsonify({'success': True, 'memory': updated})
+
+    # DELETE -> clear session chat (or full memory if wipe=all)
+    wipe = request.args.get('wipe', 'session')
+    if session_id:
+        mongo.db.agent_sessions.delete_one({'session_id': session_id})
+    if wipe == 'all':
+        owner_key = agent_brain.get_memory_owner_key(session_id, user_id)
+        mongo.db.agent_memories.delete_one({'owner_key': owner_key})
+    return jsonify({'success': True})
+
+
+@app.route('/api/chatbot/brain-stats')
+def api_chatbot_brain_stats():
+    agent_brain.initialize_agent(mongo.db)
+    skills = list(mongo.db.agent_skills.find({}, {'_id': 0}).sort('success_count', -1).limit(20))
+    return jsonify({
+        'brain_stats': agent_brain.get_brain_overview(mongo.db),
+        'skills': skills,
+        'valid_services': agent_brain.VALID_SERVICES,
+    })
+
+
+@app.route('/api/chatbot/retrain', methods=['POST'])
+@csrf.exempt
+def api_chatbot_retrain():
+    agent_brain.seed_foundational_skills(mongo.db)
+    text_stats = agent_brain.text_brain.train(db=mongo.db, force_rebuild=True)
+    sound_stats = sound_diagnosis.sound_engine.train(db=mongo.db, force_rebuild=True)
+    return jsonify({
+        'success': True,
+        'text_stats': text_stats,
+        'sound_stats': sound_stats,
+        'brain_stats': agent_brain.get_brain_overview(mongo.db),
+    })
+
+
+@app.route('/api/agent/nearby-garages')
+def api_agent_nearby_garages():
+    lat = request.args.get('lat', type=float)
+    lng = request.args.get('lng', type=float)
+    service = request.args.get('service')
+    radius = request.args.get('radius', 25, type=int)
+    limit = request.args.get('limit', 5, type=int)
+    res = agent_brain.find_ranked_nearby_garages(
+        mongo.db, lat=lat, lng=lng, service_needed=service, radius_km=radius, limit=limit
+    )
+    return jsonify(res)
 
 if __name__ == '__main__':
-    train_model()
+    with app.app_context():
+        agent_brain.initialize_agent(mongo.db)
     app.run(debug=True, port=5000)
+
