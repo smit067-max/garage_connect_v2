@@ -1,84 +1,100 @@
 {% extends 'base.html' %}
 {% block title %}Analytics Dashboard - {{ garage.name }}{% endblock %}
+
 {% block content %}
 <div class="container">
-    <div class="page-header">
-        <h2>Analytics Dashboard – {{ garage.name }}</h2>
+    <div class="page-header mb-4">
+        <div>
+            <h1>Analytics &ndash; {{ garage.name }}</h1>
+            <p class="text-secondary mb-0">Revenue trends, service mix, spare parts consumption, and repeat customers.</p>
+        </div>
         <div class="page-actions">
-            <div class="period-filter" style="display: flex; gap: 10px; margin: 0; flex-wrap: wrap;">
-        <button class="period-btn btn-primary active" data-period="month">Last 30 Days</button>
-        <button class="period-btn btn-secondary" data-period="3months">3 Months</button>
-        <button class="period-btn btn-secondary" data-period="year">1 Year</button>
-        <button class="period-btn btn-secondary" data-period="5years">5 Years</button>
-        <button class="period-btn btn-secondary" data-period="all">All Time</button>
+            <div class="period-filter" style="display: flex; gap: 0.5rem; margin: 0; flex-wrap: wrap;">
+                <button type="button" class="period-btn btn btn-primary btn-sm active" data-period="month">Last 30 Days</button>
+                <button type="button" class="period-btn btn btn-secondary btn-sm" data-period="3months">3 Months</button>
+                <button type="button" class="period-btn btn btn-secondary btn-sm" data-period="year">1 Year</button>
+                <button type="button" class="period-btn btn btn-secondary btn-sm" data-period="5years">5 Years</button>
+                <button type="button" class="period-btn btn btn-secondary btn-sm" data-period="all">All Time</button>
             </div>
         </div>
     </div>
 
-    <div class="analytics-grid grid-3">
+    <div class="analytics-grid grid-3 mb-4">
         <div class="kpi-card" id="kpi-revenue">
-            <span style="font-size:1.5rem;">₹</span>
-            <span class="kpi-value">0</span>
-            <span class="kpi-label">Total Revenue</span>
+            <i class="fas fa-rupee-sign" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">0</span>
+                <span class="kpi-label">Total Revenue</span>
+            </div>
         </div>
         <div class="kpi-card" id="kpi-profit">
-            <span style="font-size:1.5rem;">📈</span>
-            <span class="kpi-value">0</span>
-            <span class="kpi-label">Total Profit</span>
+            <i class="fas fa-chart-line" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">0</span>
+                <span class="kpi-label">Total Profit</span>
+            </div>
         </div>
         <div class="kpi-card" id="kpi-jobs">
-            <span style="font-size:1.5rem;">✅</span>
-            <span class="kpi-value">0</span>
-            <span class="kpi-label">Jobs Completed</span>
+            <i class="fas fa-check-circle" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">0</span>
+                <span class="kpi-label">Jobs Completed</span>
+            </div>
         </div>
         <div class="kpi-card" id="kpi-avg-job">
-            <span style="font-size:1.5rem;">🧮</span>
-            <span class="kpi-value">0</span>
-            <span class="kpi-label">Avg Job Value</span>
+            <i class="fas fa-calculator" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">0</span>
+                <span class="kpi-label">Avg Job Value</span>
+            </div>
         </div>
         <div class="kpi-card" id="kpi-repeat">
-            <span style="font-size:1.5rem;">👥</span>
-            <span class="kpi-value">0</span>
-            <span class="kpi-label">Repeat Customers</span>
+            <i class="fas fa-users" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">0%</span>
+                <span class="kpi-label">Repeat Customers</span>
+            </div>
         </div>
-        <div class="kpi-card" id="kpi-rating">
-            <span style="font-size:1.5rem;">⭐</span>
-            <span class="kpi-value">0</span>
-            <span class="kpi-label">Avg Rating</span>
+        <div class="kpi-card kpi-card-pending" id="kpi-rating">
+            <i class="fas fa-star" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">0.0</span>
+                <span class="kpi-label">Avg Rating</span>
+            </div>
         </div>
     </div>
 
-    <div class="grid-2" style="margin-top: 20px;">
-        <div class="chart-container card">
-            <h3>Revenue Trend</h3>
+    <div class="grid-2" style="gap: 1.5rem;">
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Revenue Trend</h2>
             <canvas id="revenue-trend-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Profit vs Revenue</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Profit vs Revenue</h2>
             <canvas id="profit-revenue-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Jobs by Service</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Jobs by Service</h2>
             <canvas id="service-breakdown-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Revenue by Service</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Revenue by Service</h2>
             <canvas id="revenue-service-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Monthly Comparison</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Monthly Comparison</h2>
             <canvas id="monthly-comparison-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Customer Stats</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Customer Stats</h2>
             <canvas id="customer-stats-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Parts Usage</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Parts Usage</h2>
             <canvas id="parts-usage-chart"></canvas>
         </div>
-        <div class="chart-container card">
-            <h3>Peak Days</h3>
+        <div class="chart-container card" style="padding-bottom: 3rem;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Peak Days</h2>
             <canvas id="peak-days-chart"></canvas>
         </div>
     </div>
@@ -87,5 +103,5 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analytics.js', v='6') }}"></script>
 {% endblock %}

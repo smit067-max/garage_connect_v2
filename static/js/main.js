@@ -4,15 +4,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.querySelector('.navbar');
     if (mobileToggle && navbar) {
         mobileToggle.addEventListener('click', () => {
-            navbar.classList.toggle('mobile-active');
-            // Toggle icon
+            const active = navbar.classList.toggle('mobile-active');
+            mobileToggle.setAttribute('aria-expanded', active ? 'true' : 'false');
             const icon = mobileToggle.querySelector('i');
-            if (navbar.classList.contains('mobile-active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+            if (icon) {
+                icon.classList.toggle('fa-bars', !active);
+                icon.classList.toggle('fa-times', active);
             }
         });
     }
@@ -262,20 +259,22 @@ document.addEventListener('DOMContentLoaded', () => {
         calculateTotals();
     }
     
-    // 11. Image lazy loading
-    const lazyImages = document.querySelectorAll('img[loading="lazy"]');
-    if ('IntersectionObserver' in window) {
+    // 11. Image lazy loading (strictly only when data-src is set; never overwrite native loading="lazy" src)
+    const lazyImages = document.querySelectorAll('img[data-src]');
+    if ('IntersectionObserver' in window && lazyImages.length) {
         const imageObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const img = entry.target;
-                    img.src = img.dataset.src;
-                    img.removeAttribute('data-src');
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                        img.removeAttribute('data-src');
+                    }
                     observer.unobserve(img);
                 }
             });
         });
-        
+
         lazyImages.forEach(img => imageObserver.observe(img));
     }
     
@@ -299,8 +298,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Add page transition fade-in
-    document.body.style.opacity = 0;
-    document.body.style.transition = 'opacity 0.5s ease';
-    setTimeout(() => document.body.style.opacity = 1, 100);
+    // 13. Subtle GPU-composited scroll reveals (already visible at rest; reduced-motion safe)
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry, idx) => {
+                if (entry.isIntersecting && typeof entry.target.animate === 'function') {
+                    entry.target.animate(
+                        [
+                            { opacity: 0.72, transform: 'translateY(14px)' },
+                            { opacity: 1, transform: 'translateY(0)' }
+                        ],
+                        {
+                            duration: 420,
+                            delay: Math.min(idx * 40, 160),
+                            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                        }
+                    );
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+
+        document.querySelectorAll('.workflow-step, .service-link-card, .standard-item').forEach(el => {
+            revealObserver.observe(el);
+        });
+    }
 });

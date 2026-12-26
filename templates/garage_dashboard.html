@@ -1,81 +1,110 @@
 {% extends 'base.html' %}
 {% block title %}{{ garage.name }} Dashboard{% endblock %}
+
 {% block content %}
 <div class="container">
-    <div class="page-header">
-        <h2>{{ garage.name }} Dashboard <span class="stars">{{ stats.avg_rating }} &#9733;</span></h2>
+    <div class="page-header mb-4">
+        <div>
+            <h1>{{ garage.name }} Dashboard</h1>
+            <p class="text-secondary mb-0">
+                Average Rating: <strong class="text-warning tabular-nums">{{ stats.avg_rating }} &#9733;</strong>
+            </p>
+        </div>
         <div class="page-actions">
-            <a href="{{ url_for('garage_analytics') }}" class="btn btn-secondary">View Analytics</a>
-            <a href="{{ url_for('inventory') }}" class="btn btn-secondary">Manage Inventory</a>
+            <a href="{{ url_for('garage_analytics') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-chart-line" aria-hidden="true"></i> View Analytics
+            </a>
+            <a href="{{ url_for('inventory') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-boxes-stacked" aria-hidden="true"></i> Manage Inventory
+            </a>
             {% if not garage %}
-                <a href="{{ url_for('register_garage') }}" class="btn btn-primary">Register Garage</a>
+                <a href="{{ url_for('register_garage') }}" class="btn btn-primary btn-sm">Register Garage</a>
             {% endif %}
         </div>
     </div>
 
-    <div class="dashboard-grid grid-4">
-        <div class="kpi-card" style="border-left: 4px solid orange;">
-            <i class="fa fa-briefcase"></i>
-            <span class="kpi-value">{{ stats.active_jobs }}</span>
-            <span class="kpi-label">Active Jobs</span>
+    <div class="dashboard-grid grid-4 mb-4">
+        <div class="kpi-card">
+            <i class="fas fa-briefcase" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">{{ stats.active_jobs }}</span>
+                <span class="kpi-label">Active Jobs</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid green;">
-            <i class="fa fa-check-circle"></i>
-            <span class="kpi-value">{{ stats.completed_today }}</span>
-            <span class="kpi-label">Completed Today</span>
+        <div class="kpi-card">
+            <i class="fas fa-check-circle" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">{{ stats.completed_today }}</span>
+                <span class="kpi-label">Completed Today</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid teal;">
-            <i class="fa fa-rupee-sign"></i>
-            <span class="kpi-value">&#8377;{{ stats.monthly_revenue }}</span>
-            <span class="kpi-label">Monthly Revenue</span>
+        <div class="kpi-card">
+            <i class="fas fa-rupee-sign" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">&#8377;{{ stats.monthly_revenue }}</span>
+                <span class="kpi-label">Monthly Revenue</span>
+            </div>
         </div>
-        <div class="kpi-card" style="border-left: 4px solid yellow;">
-            <i class="fa fa-star"></i>
-            <span class="kpi-value">{{ stats.avg_rating }}</span>
-            <span class="kpi-label">Avg Rating</span>
+        <div class="kpi-card kpi-card-pending">
+            <i class="fas fa-star" aria-hidden="true"></i>
+            <div>
+                <span class="kpi-value tabular-nums">{{ stats.avg_rating }}</span>
+                <span class="kpi-label">Avg Rating</span>
+            </div>
         </div>
     </div>
 
     {% if low_stock_items %}
-    <div class="card" style="border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);">
-        <h4 style="color: #ef4444; margin-bottom: 10px;"><i class="fa fa-exclamation-triangle"></i> Low Stock Alert: {{ low_stock_items|length }} items need restocking</h4>
-        <ul style="list-style: none; padding: 0; margin: 0 0 10px;">
+    <div class="low-stock-alert mb-4">
+        <h3><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Low Stock Alert: {{ low_stock_items|length }} item{{ '' if low_stock_items|length == 1 else 's' }} need restocking</h3>
+        <ul style="list-style: none; padding: 0; margin: 0 0 0.75rem;">
             {% for item in low_stock_items %}
-            <li style="color: #f8fafc; padding: 4px 0;">⚠️ {{ item.name }} — <span style="color: #ef4444; font-weight: 600;">Only {{ item.quantity }} left</span></li>
+            <li class="text-secondary" style="padding: 0.25rem 0;">
+                <i class="fas fa-box text-warning" aria-hidden="true"></i>
+                <strong style="color: var(--text-primary);">{{ item.name }}</strong> &mdash;
+                <span class="stock-critical tabular-nums">Only {{ item.quantity }} left</span>
+            </li>
             {% endfor %}
         </ul>
-        <a href="{{ url_for('inventory') }}" style="color: #f97316; font-weight: 600;">Go to Inventory →</a>
+        <a href="{{ url_for('inventory') }}" class="btn btn-secondary btn-sm">
+            Go to Inventory <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
     </div>
     {% endif %}
 
-    <div class="job-queue">
-        <h3>Job Queue</h3>
-        <div class="tabs">
-            <button class="active">All</button>
-            <button>Pending</button>
-            <button>Accepted</button>
-            <button>In Progress</button>
-            <button>Completed</button>
+    <section class="job-queue">
+        <div class="flex-between mb-3" style="flex-wrap: wrap; gap: 0.75rem;">
+            <h2 class="mb-0">Job Queue</h2>
+            <span class="badge badge-secondary tabular-nums">{{ bookings|length }} Total</span>
+        </div>
+
+        <div class="tabs mb-4" style="display: flex; border-bottom: 1px solid var(--border-subtle); gap: 1.25rem; flex-wrap: wrap;">
+            <button type="button" class="tab-btn active" data-filter="All" style="background:none; border:none; border-bottom: 2px solid var(--accent-primary); font-weight:700; cursor:pointer; color: var(--text-primary); padding: 0.5rem 0 0.75rem;">All</button>
+            <button type="button" class="tab-btn" data-filter="Pending" style="background:none; border:none; border-bottom: 2px solid transparent; font-weight:600; cursor:pointer; color: var(--text-secondary); padding: 0.5rem 0 0.75rem;">Pending</button>
+            <button type="button" class="tab-btn" data-filter="Accepted" style="background:none; border:none; border-bottom: 2px solid transparent; font-weight:600; cursor:pointer; color: var(--text-secondary); padding: 0.5rem 0 0.75rem;">Accepted</button>
+            <button type="button" class="tab-btn" data-filter="In Progress" style="background:none; border:none; border-bottom: 2px solid transparent; font-weight:600; cursor:pointer; color: var(--text-secondary); padding: 0.5rem 0 0.75rem;">In Progress</button>
+            <button type="button" class="tab-btn" data-filter="Completed" style="background:none; border:none; border-bottom: 2px solid transparent; font-weight:600; cursor:pointer; color: var(--text-secondary); padding: 0.5rem 0 0.75rem;">Completed</button>
         </div>
 
         {% if bookings %}
+        <div class="grid-2" style="gap: 1.25rem;">
             {% for booking in bookings %}
-            <div class="booking-card card">
-                <h4>{{ booking.customer_name }} - {{ booking.vehicle_info.make }} {{ booking.vehicle_info.model }} ({{ booking.vehicle_info.year }})</h4>
-                <p><strong>Service:</strong> {{ booking.service_type }}</p>
-                <p><strong>Problem:</strong> {{ booking.problem_description|truncate(50) }}</p>
-                <p><strong>Date:</strong> {{ booking.scheduled_date }}</p>
-                <span class="badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+            <article class="booking-card card" data-status="{{ booking.status }}">
+                <div class="flex-between mb-2" style="gap: 0.75rem; align-items: flex-start;">
+                    <h3 class="mb-0" style="font-size: 1.25rem;">
+                        {{ booking.customer_name }} &mdash; {{ booking.vehicle_info.make }} {{ booking.vehicle_info.model }} ({{ booking.vehicle_info.year }})
+                    </h3>
+                    <span class="badge badge-{{ booking.status|lower|replace(' ', '-') }}" style="flex-shrink: 0;">{{ booking.status }}</span>
+                </div>
+                <p class="text-secondary text-sm mb-1"><strong style="color: var(--text-primary);">Service:</strong> {{ booking.service_type }}</p>
+                <p class="text-secondary text-sm mb-1"><strong style="color: var(--text-primary);">Problem:</strong> {{ booking.problem_description|truncate(80) }}</p>
+                <p class="text-muted text-sm mb-3 tabular-nums"><strong style="color: var(--text-primary);">Scheduled:</strong> {{ booking.scheduled_date }}</p>
 
-                <div style="margin-top: 10px;">
+                <div class="panel-divider flex-between" style="flex-wrap: wrap; gap: 0.5rem;">
                     {% if booking.status == 'Pending' %}
                     <form action="{{ url_for('accept_booking', id=booking._id) }}" method="POST" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
-                    </form>
-                    <form action="#" method="POST" style="display:inline;">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Accept Booking</button>
                     </form>
                     {% elif booking.status == 'Accepted' %}
                     <form action="{{ url_for('start_booking', id=booking._id) }}" method="POST" style="display:inline;">
@@ -83,18 +112,40 @@
                         <button type="submit" class="btn btn-primary btn-sm">Start Work</button>
                     </form>
                     {% elif booking.status == 'In Progress' %}
-                    <a href="{{ url_for('complete_booking', id=booking._id) }}" class="btn btn-primary">Complete Job</a>
+                    <a href="{{ url_for('complete_booking', id=booking._id) }}" class="btn btn-primary btn-sm">Complete Job &amp; Bill</a>
                     {% elif booking.status == 'Completed' %}
-                    <p><strong>Price:</strong> &#8377;{{ booking.total_price }}</p>
+                    <span class="text-success font-weight-bold tabular-nums">Final Total: &#8377;{{ booking.total_price }}</span>
                     {% endif %}
                 </div>
-            </div>
+            </article>
             {% endfor %}
+        </div>
         {% else %}
-            <div class="empty-state">
-                <p>No bookings found.</p>
-            </div>
+        <div class="empty-state card">
+            <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+            <p class="text-secondary mb-0">No bookings queued for your workshop yet.</p>
+        </div>
         {% endif %}
-    </div>
+    </section>
 </div>
+
+<script>
+    document.querySelectorAll('.job-queue .tab-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.job-queue .tab-btn').forEach(b => {
+                b.style.borderBottomColor = 'transparent';
+                b.style.fontWeight = '600';
+                b.style.color = 'var(--text-secondary)';
+            });
+            this.style.borderBottomColor = 'var(--accent-primary)';
+            this.style.fontWeight = '700';
+            this.style.color = 'var(--text-primary)';
+
+            const filter = this.getAttribute('data-filter');
+            document.querySelectorAll('.job-queue .booking-card').forEach(card => {
+                card.style.display = (filter === 'All' || card.getAttribute('data-status') === filter) ? 'block' : 'none';
+            });
+        });
+    });
+</script>
 {% endblock %}

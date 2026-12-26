@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T14:25:00+05:30",
+  "title": "Design System: GarageConnect Obsidian Cockpit & Capsule System",
+  "seededFrom": {
+    "seed": "seed:d10007eb683619ac",
+    "candidate": 7,
+    "name": "Kinetic Obsidian Cockpit & Sculpted Capsule Instrument Cluster",
+    "replacedPreviousSeed": "seed:4a3c51e11c8c846e"
+  },
+  "extensions": {
+    "colorMeta": {
+      "molten-amber": {
+        "role": "primary",
+        "displayName": "Molten Amber",
+        "canonical": "#ff7324",
+        "tonalRamp": ["#2d1103", "#592206", "#8c370a", "#c74f0f", "#ff7324", "#ff9657", "#ffbc94", "#ffe6d6"]
+      },
+      "obsidian-void": {
+        "role": "neutral",
+        "displayName": "Obsidian Void",
+        "canonical": "#090b0f",
+        "tonalRamp": ["#040507", "#090b0f", "#11151d", "#181d27", "#232a38", "#475569", "#97a3b6", "#f4f6f9"]
+      },
+      "machined-graphite": {
+        "role": "neutral",
+        "displayName": "Machined Graphite",
+        "canonical": "#11151d",
+        "tonalRamp": ["#090b0f", "#11151d", "#181d27", "#232a38", "#354052", "#64748b", "#b9c2d0", "#f4f6f9"]
+      },
+      "emergency-crimson": {
+        "role": "secondary",
+        "displayName": "Emergency Crimson",
+        "canonical": "#b91c1c",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f87171", "#fecaca", "#fef2f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Unbounded Sculptural Display",
+        "purpose": "Wide kinetic automotive display headings for hero and major screens."
+      },
+      "headline": {
+        "displayName": "Unbounded Section Headline",
+        "purpose": "Page headers and bento section titles."
+      },
+      "body": {
+        "displayName": "Manrope UI Sans",
+        "purpose": "Crisp readable body text, forms, pill controls, and tabular metrics."
+      }
+    },
+    "shadows": [
+      { "name": "shadow-sm", "value": "0 4px 12px rgba(0, 0, 0, 0.4)", "purpose": "Capsule buttons and resting KPI tiles." },
+      { "name": "shadow-md", "value": "0 14px 32px -8px rgba(0, 0, 0, 0.56)", "purpose": "Bento cards and floating capsule navbar." },
+      { "name": "shadow-lg", "value": "0 28px 60px -14px rgba(0, 0, 0, 0.72)", "purpose": "Spotlight bar, 3D vehicle studio stage, modals, and auth containers." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Directional pill hovers, tab fades, waveform bars, and scroll entrance animations." }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "1024px" },
+      { "name": "mobile", "value": "768px" },
+      { "name": "compact", "value": "480px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Molten Capsule Primary CTA",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-capsule amber action button with dark obsidian label and inner top bevel.",
+      "html": "<button type=\"button\" class=\"ds-btn-pill\">Diagnose <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3 8h10m0 0L9 4m4 4-4 4\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-btn-pill { display: inline-flex; align-items: center; gap: 0.55rem; background: #ff7324; color: #090b0f; border: none; border-radius: 9999px; padding: 0.74rem 1.55rem; min-height: 2.8rem; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.94rem; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 4px 12px rgba(0,0,0,0.4); transition: transform 0.24s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease; } .ds-btn-pill:hover { background: #ff8b47; transform: translateY(-2px); }"
+    },
+    {
+      "name": "Floating Capsule Pill Tag",
+      "kind": "chip",
+      "description": "Interactive symptom chip and service capability pill.",
+      "html": "<span class=\"ds-chip-pill\">Brakes squeaking</span>",
+      "css": ".ds-chip-pill { display: inline-block; background: rgba(255,255,255,0.04); color: #b9c2d0; border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; padding: 0.34rem 0.9rem; font-family: 'Manrope', sans-serif; font-size: 0.8rem; font-weight: 600; }"
+    },
+    {
+      "name": "Scroll-Driven Mechanical Car Studio & Exploded Stage",
+      "kind": "card",
+      "refersTo": "card-bento",
+      "description": "GSAP ScrollTrigger pinned 60fps canvas sequence where the coupe enters first, unlatches its hood 40deg, and explodes along an engineering axis into four RGBA-matted systems (shell, twin-turbo engine, brakes/coilover, chassis).",
+      "html": "<div class=\"ds-stage\"><h3>Brakes, Pads &amp; Tyres</h3><p>Squealing discs, uneven wear, or ABS warning</p></div>",
+      "css": ".ds-stage { background: #11151d; border: 1px solid rgba(255,255,255,0.2); border-radius: 28px; padding: 1.5rem; color: #f4f6f9; box-shadow: 0 28px 60px -14px rgba(0,0,0,0.72); font-family: 'Manrope', sans-serif; } .ds-stage h3 { margin: 0 0 0.4rem; font-family: 'Unbounded', sans-serif; font-size: 1.1rem; } .ds-stage p { margin: 0; color: #b9c2d0; font-size: 0.9rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kinetic Obsidian Cockpit & Sculpted Capsule Instrument Cluster",
+    "overview": "GarageConnect delivers an All-India automotive service marketplace and smart vehicle studio built around wide expressive Unbounded display typography, clean Manrope UI controls, full-capsule pill actions, bespoke studio automotive photography, and interactive 3D inspection above the fold.",
+    "keyCharacteristics": [
+      "Obsidian dark cockpit depth with volumetric radial amber light crest and subtle coordinate dots",
+      "Self-hosted Unbounded display headings paired with Manrope geometric sans",
+      "Sculpted 9999px pill buttons with directional arrow glides across every surface"
+    ],
+    "rules": [
+      {
+        "name": "The Sculpted Capsule Contrast Rule",
+        "body": "Filled amber capsule controls use dark #090b0f ink and top edge bevels rather than white-on-orange fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat-Internal-Divider Rule",
+        "body": "Inside stage cards, divide controls with subtle horizontal rules rather than nested bordered containers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use pill 9999px CTAs, badges, chips, and floating glass navbar geometry.",
+      "Do frame all marketing copy, footers, and search tools for nationwide India scale."
+    ],
+    "donts": [
+      "Don't mention any single localized town in marketing UI copy or meta tags.",
+      "Don't revert to rectangular brick buttons, purple gradients, or light #f8f9fa boxes."
+    ]
+  }
+}

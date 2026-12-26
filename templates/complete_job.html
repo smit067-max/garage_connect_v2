@@ -1,72 +1,95 @@
 {% extends 'base.html' %}
 {% block title %}Complete Job #{{ booking._id|string|truncate(8, true, '') }}{% endblock %}
+
 {% block content %}
 <div class="container">
-    <h2>Complete Job #{{ booking._id|string|truncate(8, true, '') }}</h2>
-    
-    <div class="card" style="margin-bottom: 20px;">
-        <h3>Job Summary</h3>
-        <p><strong>Customer:</strong> {{ booking.customer_name or 'Customer' }}</p>
-        <p><strong>Vehicle:</strong> {{ booking.vehicle_info.make }} {{ booking.vehicle_info.model }} ({{ booking.vehicle_info.year }})</p>
-        <p><strong>Service:</strong> {{ booking.service_type }}</p>
-        <p><strong>Problem:</strong> {{ booking.problem_description }}</p>
+    <div class="mb-3">
+        <a href="{{ url_for('garage_dashboard') }}" class="btn btn-ghost btn-sm">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="page-header mb-4">
+        <div>
+            <h1>Complete Job #{{ booking._id|string|truncate(8, true, '') }}</h1>
+            <p class="text-secondary mb-0">Log replacement spare parts, set labour pricing, and finalize the customer invoice.</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <h2 class="mb-3" style="font-size: 1.35rem;">Job Summary</h2>
+        <div class="grid-2" style="gap: 0.75rem;">
+            <p class="text-secondary mb-1"><strong style="color: var(--text-primary);">Customer:</strong> {{ booking.customer_name or 'Customer' }}</p>
+            <p class="text-secondary mb-1"><strong style="color: var(--text-primary);">Vehicle:</strong> {{ booking.vehicle_info.make }} {{ booking.vehicle_info.model }} ({{ booking.vehicle_info.year }})</p>
+            <p class="text-secondary mb-1"><strong style="color: var(--text-primary);">Service:</strong> {{ booking.service_type }}</p>
+            <p class="text-secondary mb-1"><strong style="color: var(--text-primary);">Problem:</strong> {{ booking.problem_description }}</p>
+        </div>
+
         {% if booking.ai_diagnosis %}
-        <div style="background-color: #f8f9fa; padding: 10px; border-left: 4px solid #17a2b8; margin-top: 10px;">
-            <p><strong>AI Diagnosis:</strong> {{ booking.ai_diagnosis.predicted_service }}</p>
-            <p><strong>Confidence:</strong> {{ booking.ai_diagnosis.confidence }}</p>
-            <p><strong>Urgency:</strong> {{ booking.ai_diagnosis.urgency }}</p>
+        <div class="panel-inset mt-3">
+            <span class="text-muted text-sm text-uppercase font-weight-bold d-block mb-2">Initial AI Triage Reference</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                <span class="text-secondary text-sm"><strong style="color: var(--text-primary);">Predicted Service:</strong> {{ booking.ai_diagnosis.predicted_service }}</span>
+                <span class="text-secondary text-sm tabular-nums"><strong style="color: var(--text-primary);">Confidence:</strong> {{ booking.ai_diagnosis.confidence }}</span>
+                <span class="text-secondary text-sm"><strong style="color: var(--text-primary);">Urgency:</strong> {{ booking.ai_diagnosis.urgency }}</span>
+            </div>
         </div>
         {% endif %}
     </div>
 
     <form action="{{ url_for('complete_booking', id=booking._id) }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        
-        <div class="card" style="margin-bottom: 20px;">
-            <h3>Select Parts Used</h3>
+
+        <div class="card mb-4">
+            <h2 class="mb-3" style="font-size: 1.35rem;">Select Parts Used</h2>
             {% if inventory_items %}
                 {% for item in inventory_items %}
-                <div class="form-group" data-price="{{ item.unit_price }}" style="display: flex; align-items: center; gap: 10px;">
-                    <label style="flex: 1;">
-                        <input type="checkbox" name="parts[]" value="{{ item._id }}" class="part-checkbox">
-                        {{ item.name }} (Available: {{ item.quantity }}) - &#8377;{{ item.unit_price }}
+                <div class="form-group panel-inset mb-2" data-price="{{ item.unit_price }}" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                    <label style="flex: 1; display: flex; align-items: center; gap: 0.65rem; cursor: pointer; margin: 0;">
+                        <input type="checkbox" name="parts[]" value="{{ item._id }}" class="part-checkbox" style="accent-color: var(--accent-primary);">
+                        <span>
+                            <strong style="color: var(--text-primary);">{{ item.name }}</strong>
+                            <span class="text-muted text-sm tabular-nums">(Available: {{ item.quantity }} &middot; &#8377;{{ item.unit_price }})</span>
+                        </span>
                     </label>
-                    <input type="number" name="quantities[]" min="1" max="{{ item.quantity }}" class="form-control part-quantity" style="width: 100px; display: none;" placeholder="Qty">
+                    <input type="number" name="quantities[]" min="1" max="{{ item.quantity }}" class="form-control part-quantity" style="width: 100px; display: none;" placeholder="Qty" aria-label="Quantity for {{ item.name }}">
                 </div>
                 {% endfor %}
             {% else %}
-                <p>No parts in inventory. <a href="{{ url_for('inventory') }}">Add parts from Inventory page.</a></p>
+                <p class="text-secondary mb-0">
+                    No spare parts in inventory yet. <a href="{{ url_for('inventory') }}">Add parts from Inventory</a>.
+                </p>
             {% endif %}
         </div>
 
         <div class="card">
-            <h3>Pricing</h3>
-            <div class="form-group">
-                <label>Labour Price (&#8377;)</label>
-                <input type="number" name="labour_price" id="labour-price" class="form-control" required min="0">
+            <h2 class="mb-3" style="font-size: 1.35rem;">Invoice Summary</h2>
+            <div class="grid-2" style="gap: 1rem;">
+                <div class="form-group">
+                    <label for="labour-price" class="form-label">Labour Price (&#8377;)</label>
+                    <input type="number" name="labour_price" id="labour-price" class="form-control" required min="0" placeholder="Enter labour charges">
+                </div>
+                <div class="form-group">
+                    <label for="parts-total" class="form-label">Parts Total (&#8377;)</label>
+                    <input type="text" id="parts-total" class="form-control tabular-nums" readonly value="0">
+                </div>
+                <div class="form-group">
+                    <label for="total-price" class="form-label">Total Customer Bill (&#8377;)</label>
+                    <input type="text" id="total-price" class="form-control tabular-nums" readonly value="0">
+                </div>
+                <div class="form-group">
+                    <label for="commission-amount" class="form-label">Platform Commission (&#8377;)</label>
+                    <input type="text" id="commission-amount" class="form-control tabular-nums" readonly value="0">
+                    <small class="text-muted text-sm d-block mt-1 tabular-nums">Platform fee rate: {{ (garage.commission_rate * 100)|round(2) }}%</small>
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label>Parts Total (&#8377;)</label>
-                <input type="text" id="parts-total" class="form-control" readonly value="0">
-            </div>
-            
-            <div class="form-group">
-                <label>Total Price (&#8377;)</label>
-                <input type="text" id="total-price" class="form-control" readonly value="0">
-            </div>
-            
-            <div class="form-group">
-                <label>Commission Amount (&#8377;)</label>
-                <input type="text" id="commission-amount" class="form-control" readonly value="0">
-                <small class="form-text text-muted">Commission rate is {{ (garage.commission_rate * 100)|round(2) }}%</small>
-            </div>
-            
-            <button type="submit" class="btn btn-primary">Mark as Completed</button>
+
+            <button type="submit" class="btn btn-primary btn-lg mt-3">Mark as Completed &amp; Generate Bill</button>
         </div>
     </form>
 </div>
 {% endblock %}
+
 {% block extra_js %}
 <script>
     const commissionRate = {{ garage.commission_rate|default(0.1) }};

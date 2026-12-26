@@ -1,78 +1,110 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ garage.name }} - GarageConnect{% endblock %}
+{% block title %}{{ garage.name }}{% endblock %}
 
 {% block content %}
 <div class="container">
-    <div class="page-header">
+    <div class="mb-3">
+        <a href="{{ url_for('garages') }}" class="btn btn-ghost btn-sm">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Garages
+        </a>
+    </div>
+
+    <div class="page-header mb-4">
         <div>
-            <a href="{{ url_for('garages') }}" class="text-decoration-none text-muted">← Back to Garages</a>
-            <h1 class="mb-2">{{ garage.name }}</h1>
+            <h1>{{ garage.name }}</h1>
+            <p class="text-secondary mb-0">
+                <i class="fas fa-map-marker-alt text-primary" aria-hidden="true"></i>
+                {{ garage.address }}, {{ garage.city }}
+            </p>
         </div>
-        <div>
-            <a href="{{ url_for('book_repair', garage_id=garage._id) }}" class="btn btn-primary btn-lg">Book a Repair</a>
+        <div class="page-actions">
+            <a href="{{ url_for('book_repair', garage_id=garage._id) }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-calendar-check" aria-hidden="true"></i> Book a Repair
+            </a>
         </div>
     </div>
 
-    <div class="card mb-5 p-5">
-        <div class="flex-between align-items-start" style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div class="card mb-4 p-4">
+        <div class="flex-between" style="flex-wrap: wrap; gap: 1.25rem; align-items: flex-start;">
             <div>
-                <h1 class="mb-2">{{ garage.name }}</h1>
-                <div class="stars mb-3" style="font-size: 1.2rem;">
-                    <span class="text-warning" style="color: #ffc107;">★ {{ garage.rating|default('0.0') }}</span> 
-                    <span class="text-muted text-sm">({{ garage.review_count|default(0) }} reviews)</span>
+                <h2 class="mb-3" style="font-size: 1.35rem;">Workshop Details</h2>
+                <div class="mb-3" style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span class="badge badge-pending tabular-nums">
+                        <i class="fas fa-star" aria-hidden="true"></i> {{ garage.rating|default('0.0') }}
+                    </span>
+                    <span class="text-secondary text-sm tabular-nums">
+                        {{ garage.review_count|default(0) }} customer review{{ '' if garage.review_count|default(0) == 1 else 's' }}
+                    </span>
                 </div>
-                <p class="text-muted mb-2"><i class="fa fa-map-marker-alt" style="width: 20px;"></i> {{ garage.address }}, {{ garage.city }}</p>
-                <p class="text-muted mb-2"><i class="fa fa-phone" style="width: 20px;"></i> {{ garage.phone }}</p>
-                <p class="text-muted mb-3"><i class="fa fa-clock" style="width: 20px;"></i> {{ garage.operating_hours|default('9:00 AM - 6:00 PM') }}</p>
-                <p class="text-sm">
-                    <span class="badge-ghost px-2 py-1" style="border: 1px solid #ddd; border-radius: 4px;">Commission Rate: {{ garage.commission_rate|default('10%') }}</span>
+                <p class="text-secondary mb-2">
+                    <i class="fas fa-phone text-primary" aria-hidden="true" style="width: 22px;"></i>
+                    <a href="tel:{{ garage.phone }}">{{ garage.phone }}</a>
                 </p>
+                <p class="text-secondary mb-3">
+                    <i class="fas fa-clock text-primary" aria-hidden="true" style="width: 22px;"></i>
+                    {{ garage.operating_hours|default('9:00 AM - 6:00 PM') }}
+                </p>
+                {% set fee = garage.commission_rate|default(0.1) %}
+                {% set fee_pct = ((fee * 100)|round|int) ~ '%' if (fee is number and fee < 1) else (fee ~ '%' if fee is number else fee) %}
+                <span class="badge badge-ghost tabular-nums">Platform Fee: {{ fee_pct }}</span>
             </div>
-            <div>
-                <a href="{{ url_for('book_repair', garage_id=garage._id) }}" class="btn btn-primary btn-lg">Book a Repair</a>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                <a href="tel:{{ garage.phone }}" class="btn btn-secondary">
+                    <i class="fas fa-phone" aria-hidden="true"></i> Call Workshop
+                </a>
+                <a href="{{ url_for('sos_page') }}" class="btn btn-ghost">
+                    <i class="fas fa-map" aria-hidden="true"></i> View on SOS Map
+                </a>
             </div>
         </div>
     </div>
 
-    <div class="mb-5">
-        <h2 class="mb-4">Services Offered</h2>
+    <section class="mb-5">
+        <h2 class="mb-3">Services Offered</h2>
         <div class="card p-4">
-            <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
                 {% for service in garage.services %}
-                <span class="badge-primary px-3 py-2" style="border-radius: 20px; font-size: 1rem; background: #007bff; color: white;">{{ service }}</span>
+                <span class="service-tag" style="font-size: 0.92rem; padding: 0.42rem 0.9rem;">{{ service }}</span>
                 {% else %}
-                <p class="text-muted mb-0">No specific services listed.</p>
+                <p class="text-secondary mb-0">No specific services listed yet.</p>
                 {% endfor %}
             </div>
         </div>
-    </div>
+    </section>
 
-    <div>
-        <h2 class="mb-4">Customer Reviews <span class="text-warning" style="font-size: 1.2rem; color: #ffc107;">★ {{ garage.rating|default('0.0') }}</span></h2>
-        
+    <section>
+        <div class="flex-between mb-3" style="flex-wrap: wrap; gap: 0.75rem;">
+            <h2 class="mb-0">Customer Reviews</h2>
+            <span class="badge badge-secondary tabular-nums">
+                <i class="fas fa-star text-warning" aria-hidden="true"></i> {{ garage.rating|default('0.0') }} average
+            </span>
+        </div>
+
         {% if reviews %}
-        <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="grid-2" style="gap: 1.25rem;">
             {% for review in reviews %}
-            <div class="card p-4">
-                <div class="flex-between mb-2" style="display: flex; justify-content: space-between;">
+            <article class="card p-4">
+                <div class="flex-between mb-2">
                     <strong>{{ review.customer_name }}</strong>
-                    <span class="text-muted text-sm">{{ review.date }}</span>
+                    <span class="text-muted text-sm tabular-nums">{{ review.date }}</span>
                 </div>
-                <div class="stars mb-3 text-warning" style="color: #ffc107;">
+                <div class="stars mb-3" aria-label="Rated {{ review.rating|int }} out of 5">
                     {% for i in range(5) %}
-                        {% if i < review.rating|int %}★{% else %}☆{% endif %}
+                        <i class="fas fa-star {{ 'filled' if i < review.rating|int else '' }}" aria-hidden="true"></i>
                     {% endfor %}
                 </div>
-                <p class="mb-0 text-dark">{{ review.comment }}</p>
-            </div>
+                <p class="mb-0 text-secondary">{{ review.comment }}</p>
+            </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state text-center card p-5">
-            <p class="text-muted mb-0" style="font-size: 1.1rem;">No reviews yet for this garage.</p>
+        <div class="empty-state card">
+            <i class="fas fa-comment-slash" aria-hidden="true"></i>
+            <p class="text-secondary mb-0">No customer reviews yet for this workshop.</p>
         </div>
         {% endif %}
-    </div>
+    </section>
 </div>
 {% endblock %}

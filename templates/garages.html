@@ -1,73 +1,109 @@
 {% extends 'base.html' %}
 
-{% block title %}Find Your Garage - GarageConnect{% endblock %}
+{% block title %}Find Your Garage{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="page-header mb-4">
-        <h1>Find Your Garage</h1>
-        <p class="text-muted">Discover and book top-rated garages near you.</p>
+        <div>
+            <h1>Find Your Garage</h1>
+            <p class="text-secondary mb-0">Discover and book verified automotive workshops across India.</p>
+        </div>
+        <div class="page-actions">
+            <a href="{{ url_for('sos_page') }}" class="btn btn-danger btn-sm">
+                <i class="fas fa-location-crosshairs" aria-hidden="true"></i> GPS Radius SOS
+            </a>
+        </div>
     </div>
 
-    <div class="search-bar card p-3 mb-4">
-        <form method="GET" action="{{ url_for('garages') }}" class="flex-center" style="gap: 15px;">
-            <div class="form-group flex-fill mb-0">
-                <input type="text" name="search" class="form-control" placeholder="Search garages..." value="{{ search|default('') }}">
+    <div class="card p-3 mb-4">
+        <form method="GET" action="{{ url_for('garages') }}" style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center;">
+            <div class="form-group flex-fill mb-0" style="min-width: 220px;">
+                <label for="garage-search-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search garages or services</label>
+                <input
+                    id="garage-search-input"
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search garages, services (e.g. Brakes, Oil, AC)..."
+                    value="{{ search|default('') }}"
+                >
             </div>
-            <div class="form-group mb-0">
-                <select name="city" class="form-control">
+            <div class="form-group mb-0" style="min-width: 170px;">
+                <label for="garage-city-select" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Filter by city</label>
+                <select id="garage-city-select" name="city" class="form-control">
                     <option value="">All Cities</option>
                     {% for city in cities %}
                     <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search
+            </button>
+            {% if search or selected_city %}
+            <a href="{{ url_for('garages') }}" class="btn btn-ghost">Clear</a>
+            {% endif %}
         </form>
     </div>
 
-    <div class="mb-4">
-        <p class="text-muted">Showing {{ garages|length }} garages</p>
+    <div class="flex-between mb-4" style="flex-wrap: wrap; gap: 0.75rem;">
+        <p class="text-secondary mb-0 tabular-nums">Showing <strong>{{ garages|length }}</strong> approved garage{{ '' if garages|length == 1 else 's' }}</p>
     </div>
 
     {% if garages %}
-    <div class="grid-3" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.25rem;">
         {% for garage in garages %}
-        <div class="card garage-card p-4" style="display: flex; flex-direction: column;">
-            <h3 class="mb-2">{{ garage.name }}</h3>
-            <div class="stars mb-2" style="font-size: 1.1rem; color: #ffc107;">
-                ★ {{ garage.rating|default('0.0') }} <span class="text-muted text-sm" style="color: #6c757d;">({{ garage.review_count|default(0) }} reviews)</span>
+        <article class="card p-4" style="display: flex; flex-direction: column;">
+            <div class="flex-between mb-2" style="align-items: flex-start; gap: 0.75rem;">
+                <h2 class="mb-0" style="font-size: 1.4rem; line-height: 1.2;">{{ garage.name }}</h2>
+                <span class="badge badge-secondary tabular-nums" style="flex-shrink: 0;">
+                    <i class="fas fa-star text-warning" aria-hidden="true"></i> {{ garage.rating|default('0.0') }}
+                </span>
             </div>
-            <div class="location mb-3 text-muted text-sm">
-                <i class="fa fa-map-marker-alt"></i> {{ garage.address }}, {{ garage.city }}
+
+            <div class="text-muted text-sm mb-3 tabular-nums">
+                {{ garage.review_count|default(0) }} customer review{{ '' if garage.review_count|default(0) == 1 else 's' }}
             </div>
-            <div class="services mb-3" style="display: flex; flex-wrap: wrap; gap: 5px;">
+
+            <div class="text-secondary text-sm mb-2">
+                <i class="fas fa-map-marker-alt text-primary" aria-hidden="true" style="width: 18px;"></i>
+                {{ garage.address }}, {{ garage.city }}
+            </div>
+
+            <div class="text-muted text-sm mb-3">
+                <i class="fas fa-clock text-primary" aria-hidden="true" style="width: 18px;"></i>
+                {{ garage.operating_hours|default('9:00 AM - 6:00 PM') }}
+            </div>
+
+            <div class="mb-3" style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
                 {% for service in garage.services[:4] %}
-                <span class="badge-secondary px-2 py-1" style="border-radius: 12px; font-size: 0.8rem; background: #e9ecef; color: #495057;">{{ service }}</span>
+                <span class="service-tag">{{ service }}</span>
                 {% endfor %}
                 {% if garage.services|length > 4 %}
-                <span class="badge-secondary px-2 py-1" style="border-radius: 12px; font-size: 0.8rem; background: #e9ecef; color: #495057;">+{{ garage.services|length - 4 }} more</span>
+                <span class="badge badge-ghost">+{{ garage.services|length - 4 }} more</span>
                 {% endif %}
             </div>
-            <div class="operating-hours mb-3 text-sm text-muted">
-                <i class="fa fa-clock"></i> {{ garage.operating_hours|default('9:00 AM - 6:00 PM') }}
+
+            {% set fee = garage.commission_rate|default(0.1) %}
+            {% set fee_pct = ((fee * 100)|round|int) ~ '%' if (fee is number and fee < 1) else (fee ~ '%' if fee is number else fee) %}
+            <div class="mb-4 text-sm">
+                <span class="badge badge-ghost tabular-nums">Platform Fee: {{ fee_pct }}</span>
             </div>
-            <div class="mb-4 text-sm text-muted">
-                <span class="badge-ghost px-2 py-1" style="border: 1px solid #dee2e6; border-radius: 4px;">Commission: {{ garage.commission_rate|default('10%') }}</span>
+
+            <div class="flex-between mt-auto" style="gap: 0.65rem;">
+                <a href="{{ url_for('garage_detail', id=garage._id) }}" class="btn btn-secondary btn-sm" style="flex: 1;">View Details</a>
+                <a href="{{ url_for('book_repair', garage_id=garage._id) }}" class="btn btn-primary btn-sm" style="flex: 1;">Book Now</a>
             </div>
-            <div class="flex-between mt-auto" style="display: flex; gap: 10px;">
-                <a href="{{ url_for('garage_detail', id=garage._id) }}" class="btn btn-secondary" style="flex: 1; text-align: center;">View Details</a>
-                <a href="{{ url_for('book_repair', garage_id=garage._id) }}" class="btn btn-primary" style="flex: 1; text-align: center;">Book Now</a>
-            </div>
-        </div>
+        </article>
         {% endfor %}
     </div>
     {% else %}
-    <div class="empty-state text-center card p-5 mt-4">
-        <div class="illustration mb-4" style="font-size: 4rem;">🔍</div>
-        <h3>No garages found</h3>
-        <p class="text-muted mb-4">Try adjusting your search criteria or explore other locations.</p>
-        <a href="{{ url_for('garages') }}" class="btn-secondary">Clear Filters</a>
+    <div class="empty-state card mt-4">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+        <h2>No Garages Match Your Filter</h2>
+        <p class="text-secondary mb-4">Try clearing the specialty keyword or selecting all cities.</p>
+        <a href="{{ url_for('garages') }}" class="btn btn-secondary">Clear Filters</a>
     </div>
     {% endif %}
 </div>

@@ -4,22 +4,30 @@
 
 {% block content %}
 <div class="container">
-    <div class="page-header mb-5 text-center">
-        <h1>Book a Repair at {{ garage.name }}</h1>
-        <p class="text-muted">Fill out the details below and get an AI-powered diagnosis for your vehicle problem.</p>
+    <div class="mb-3">
+        <a href="{{ url_for('garage_detail', id=garage._id) }}" class="btn btn-ghost btn-sm">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to {{ garage.name }}
+        </a>
     </div>
 
-    <div class="grid-2" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; align-items: flex-start;">
+    <div class="page-header mb-4">
+        <div>
+            <h1>Book a Repair at {{ garage.name }}</h1>
+            <p class="text-secondary mb-0">Describe your vehicle issue below for live AI service matching alongside your booking request.</p>
+        </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 1.2fr 0.8fr; gap: 1.5rem; align-items: flex-start;">
         <!-- LEFT COLUMN - Booking Form -->
-        <div class="card p-5">
+        <div class="card p-4">
             <form method="POST" action="{{ url_for('book_repair', garage_id=garage._id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                
-                <h3 class="mb-4" style="border-bottom: 1px solid #eee; padding-bottom: 10px;">Vehicle Information</h3>
-                
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold mb-2 d-block">Make</label>
-                    <select name="make" class="form-control" style="width: 100%; padding: 10px;" required>
+
+                <h2 class="mb-3 pb-2" style="font-size: 1.35rem; border-bottom: 1px solid var(--border-subtle);">Vehicle Information</h2>
+
+                <div class="form-group">
+                    <label for="make-select" class="form-label">Make</label>
+                    <select id="make-select" name="make" class="form-control" required>
                         <option value="">Select Make...</option>
                         <option value="Maruti">Maruti</option>
                         <option value="Hyundai">Hyundai</option>
@@ -36,33 +44,33 @@
                         <option value="Other">Other</option>
                     </select>
                 </div>
-                
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;" class="mb-3">
+
+                <div class="grid-2" style="gap: 0.9rem;">
                     <div class="form-group">
-                        <label class="font-weight-bold mb-2 d-block">Model</label>
-                        <input type="text" name="model" class="form-control" style="width: 100%; padding: 10px;" placeholder="e.g. Swift, City" required>
+                        <label for="model-input" class="form-label">Model</label>
+                        <input id="model-input" type="text" name="model" class="form-control" placeholder="e.g. Swift, City" required>
                     </div>
                     <div class="form-group">
-                        <label class="font-weight-bold mb-2 d-block">Year</label>
-                        <input type="number" name="year" class="form-control" style="width: 100%; padding: 10px;" min="2000" max="2026" placeholder="2020" required>
+                        <label for="year-input" class="form-label">Year</label>
+                        <input id="year-input" type="number" name="year" class="form-control" min="2000" max="2026" placeholder="2021" required>
                     </div>
-                </div>
-
-                <div class="form-group mb-5">
-                    <label class="font-weight-bold mb-2 d-block">Registration Number</label>
-                    <input type="text" name="registration_number" class="form-control" style="width: 100%; padding: 10px;" placeholder="HR26AB1234" required>
-                </div>
-
-                <h3 class="mb-4" style="border-bottom: 1px solid #eee; padding-bottom: 10px;">Service Details</h3>
-                
-                <div class="form-group mb-4">
-                    <label class="font-weight-bold mb-2 d-block">Problem Description</label>
-                    <textarea name="problem_description" id="problem-description" class="form-control" style="width: 100%; padding: 10px; resize: vertical;" rows="4" placeholder="Describe the problem you're experiencing in detail..." required>{{ preselected_problem|default('') }}</textarea>
                 </div>
 
                 <div class="form-group mb-4">
-                    <label class="font-weight-bold mb-2 d-block">Service Type</label>
-                    <select name="service_type" id="service-type" class="form-control" style="width: 100%; padding: 10px;" required>
+                    <label for="reg-input" class="form-label">Registration Number</label>
+                    <input id="reg-input" type="text" name="registration_number" class="form-control" placeholder="MH30AB1234" required>
+                </div>
+
+                <h2 class="mb-3 pb-2" style="font-size: 1.35rem; border-bottom: 1px solid var(--border-subtle);">Service Details</h2>
+
+                <div class="form-group">
+                    <label for="problem-description" class="form-label">Problem Description</label>
+                    <textarea name="problem_description" id="problem-description" class="form-control" style="resize: vertical;" rows="4" placeholder="Describe the noise, warning light, leak, or issue in detail..." required>{{ preselected_problem|default('') }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="service-type" class="form-label">Service Type</label>
+                    <select name="service_type" id="service-type" class="form-control" required>
                         <option value="">Select a service...</option>
                         {% for service in services %}
                         <option value="{{ service }}" {% if preselected_service and preselected_service == service %}selected{% endif %}>{{ service }}</option>
@@ -70,9 +78,9 @@
                     </select>
                 </div>
 
-                <div class="form-group mb-5">
-                    <label class="font-weight-bold mb-2 d-block">Scheduled Date</label>
-                    <input type="date" name="scheduled_date" id="scheduled-date" class="form-control" style="width: 100%; padding: 10px;" required>
+                <div class="form-group mb-4">
+                    <label for="scheduled-date" class="form-label">Scheduled Date</label>
+                    <input type="date" name="scheduled_date" id="scheduled-date" class="form-control" required>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-full btn-lg">Confirm Booking</button>
@@ -80,72 +88,65 @@
         </div>
 
         <!-- RIGHT COLUMN - AI Diagnosis Panel -->
-        <div class="card p-0 ai-panel" style="border: 2px solid #e2e8f0; border-radius: 12px; overflow: hidden; position: sticky; top: 20px;">
-            <div class="ai-header" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); padding: 20px; color: white;">
-                <h3 class="mb-0" style="display: flex; align-items: center; gap: 10px; color: #333;">
-                    <span style="font-size: 1.5rem;">🤖</span> AI Diagnosis
-                </h3>
-            </div>
-            
-            <div class="p-4">
-                <div id="ai-default-state" class="text-center py-5">
-                    <p class="text-muted" style="font-size: 1.1rem; line-height: 1.6;">Start typing your problem description on the left to get an AI-powered diagnosis and service recommendation...</p>
+        <aside class="card p-0 ai-panel" style="overflow: hidden; position: sticky; top: 88px; border-color: var(--border-strong);">
+            <div class="ai-header p-4" style="background: var(--bg-tertiary); border-bottom: 1px solid var(--border-subtle);">
+                <div class="flex-between">
+                    <h2 class="mb-0" style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem;">
+                        <i class="fas fa-microchip text-primary" aria-hidden="true"></i> AI Symptom Triage
+                    </h2>
+                    <span class="badge badge-primary">Live</span>
                 </div>
-                
-                <div id="ai-loading-state" class="text-center py-5" style="display: none;">
-                    <div class="pulse-animation mb-3" style="font-size: 3rem;">🧠</div>
-                    <p class="font-weight-bold text-muted">Analyzing problem...</p>
+            </div>
+
+            <div class="p-4">
+                <div id="ai-default-state" class="text-center py-4">
+                    <i class="fas fa-stethoscope text-muted mb-3" style="font-size: 2rem;" aria-hidden="true"></i>
+                    <p class="text-secondary mb-0">Start typing your problem description (15+ characters) to get a live service prediction and priority level.</p>
+                </div>
+
+                <div id="ai-loading-state" class="text-center py-4" style="display: none;">
+                    <div class="mb-3" style="font-size: 2.25rem; color: var(--accent-primary);">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                    </div>
+                    <p class="font-weight-bold text-secondary mb-0">Analyzing vehicle symptoms...</p>
                 </div>
 
                 <div id="ai-result-state" style="display: none;">
-                    <div class="mb-4 p-3" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #007bff;">
-                        <p class="text-muted mb-1 text-sm text-uppercase font-weight-bold">Predicted Service</p>
-                        <h4 id="ai-service" class="mb-0 text-primary"></h4>
+                    <div class="panel-inset mb-4">
+                        <span class="text-muted mb-1 text-sm text-uppercase font-weight-bold d-block">Predicted Service</span>
+                        <h3 id="ai-service" class="mb-0 text-primary" style="font-size: 1.35rem;"></h3>
                     </div>
-                    
+
                     <div class="mb-4">
-                        <p class="text-muted mb-2 text-sm text-uppercase font-weight-bold">Confidence</p>
-                        <div style="background: #e9ecef; border-radius: 10px; height: 12px; overflow: hidden;">
-                            <div id="ai-confidence-bar" style="background: linear-gradient(90deg, #007bff, #00d2ff); height: 100%; width: 0%; transition: width 0.8s ease-in-out;"></div>
+                        <div class="flex-between mb-2">
+                            <span class="text-secondary text-sm text-uppercase font-weight-bold">Model Confidence</span>
+                            <strong id="ai-confidence" class="tabular-nums"></strong>
                         </div>
-                        <div class="flex-between mt-1">
-                            <small class="text-muted">Low</small>
-                            <small id="ai-confidence" class="font-weight-bold"></small>
+                        <div style="background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: 999px; height: 10px; overflow: hidden;">
+                            <div id="ai-confidence-bar" style="background: var(--accent-primary); height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);"></div>
                         </div>
                     </div>
 
                     <div class="mb-4">
-                        <p class="text-muted mb-2 text-sm text-uppercase font-weight-bold">Urgency</p>
-                        <span id="ai-urgency" style="padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;"></span>
+                        <span class="text-secondary mb-2 text-sm text-uppercase font-weight-bold d-block">Urgency Level</span>
+                        <span id="ai-urgency" class="badge"></span>
                     </div>
 
                     <div class="mb-4">
-                        <p class="text-muted mb-2 text-sm text-uppercase font-weight-bold">Keywords Matched</p>
-                        <div id="ai-keywords" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+                        <span class="text-secondary mb-2 text-sm text-uppercase font-weight-bold d-block">Detected Signals</span>
+                        <div id="ai-keywords" style="display: flex; flex-wrap: wrap; gap: 0.45rem;"></div>
                     </div>
 
                     <button type="button" id="use-suggestion-btn" class="btn btn-secondary btn-full">Use This Suggestion</button>
                 </div>
-                
-                <div class="mt-4 text-center border-top pt-3">
-                    <small class="text-muted" style="font-size: 0.8rem;"><em>* AI suggestions are for guidance only and do not replace professional physical inspection.</em></small>
+
+                <div class="panel-divider text-center">
+                    <small class="text-muted">AI guidance assists initial booking and does not replace physical inspection by a mechanic.</small>
                 </div>
             </div>
-        </div>
+        </aside>
     </div>
 </div>
-
-<style>
-    .pulse-animation { animation: pulse 1.5s infinite; }
-    @keyframes pulse { 
-        0% { transform: scale(1); opacity: 1; } 
-        50% { transform: scale(1.15); opacity: 0.6; } 
-        100% { transform: scale(1); opacity: 1; } 
-    }
-    .badge-high { background-color: #dc3545; color: white; }
-    .badge-medium { background-color: #ffc107; color: #333; }
-    .badge-low { background-color: #28a745; color: white; }
-</style>
 
 <script>
     document.getElementById('scheduled-date').min = new Date().toISOString().split("T")[0];
@@ -156,19 +157,19 @@
     problemInput.addEventListener('input', function() {
         clearTimeout(timeout);
         const text = this.value.trim();
-        
+
         if (text.length < 15) {
             document.getElementById('ai-default-state').style.display = 'block';
             document.getElementById('ai-loading-state').style.display = 'none';
             document.getElementById('ai-result-state').style.display = 'none';
-            document.querySelector('.ai-panel').style.boxShadow = 'none';
+            document.querySelector('.ai-panel').style.borderColor = 'var(--border-strong)';
             return;
         }
 
         document.getElementById('ai-default-state').style.display = 'none';
         document.getElementById('ai-loading-state').style.display = 'block';
         document.getElementById('ai-result-state').style.display = 'none';
-        document.querySelector('.ai-panel').style.boxShadow = '0 0 15px rgba(249,115,22,0.3)';
+        document.querySelector('.ai-panel').style.borderColor = 'var(--accent-primary)';
 
         timeout = setTimeout(() => {
             fetch("{{ url_for('api_diagnose') }}", {
@@ -180,49 +181,52 @@
                 body: JSON.stringify({ text: text })
             })
             .then(res => {
-                if(!res.ok) throw new Error('API Error');
+                if (!res.ok) throw new Error('API Error');
                 return res.json();
             })
             .then(data => {
                 document.getElementById('ai-loading-state').style.display = 'none';
                 document.getElementById('ai-result-state').style.display = 'block';
-                
-                document.getElementById('ai-service').textContent = data.predicted_service || 'General Diagnosis';
-                
-                const confidencePct = Math.round((data.confidence || 0) * 100);
+
+                document.getElementById('ai-service').textContent = data.predicted_service || 'General Service';
+
+                const rawConf = Number(data.confidence || 0);
+                const confidencePct = Math.round(rawConf <= 1 ? rawConf * 100 : rawConf);
                 setTimeout(() => {
                     document.getElementById('ai-confidence-bar').style.width = confidencePct + '%';
-                }, 100);
+                }, 80);
                 document.getElementById('ai-confidence').textContent = confidencePct + '%';
-                
+
                 const urgencyBadge = document.getElementById('ai-urgency');
                 urgencyBadge.textContent = data.urgency || 'Medium';
-                urgencyBadge.className = '';
-                if(data.urgency === 'High') urgencyBadge.classList.add('badge-high');
-                else if(data.urgency === 'Low') urgencyBadge.classList.add('badge-low');
-                else urgencyBadge.classList.add('badge-medium');
+                urgencyBadge.className = 'badge ' + (
+                    data.urgency === 'High' ? 'badge-cancelled'
+                    : data.urgency === 'Low' ? 'badge-completed'
+                    : 'badge-pending'
+                );
 
                 const kwContainer = document.getElementById('ai-keywords');
                 kwContainer.innerHTML = '';
                 (data.keywords_matched || []).forEach(kw => {
-                    kwContainer.innerHTML += `<span style="background: rgba(249,115,22,0.15); color: #f97316; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem;">${kw}</span>`;
+                    const tag = document.createElement('span');
+                    tag.className = 'service-tag';
+                    tag.textContent = kw;
+                    kwContainer.appendChild(tag);
                 });
 
                 document.getElementById('use-suggestion-btn').onclick = function() {
                     const select = document.getElementById('service-type');
                     const serviceName = data.predicted_service;
-                    for(let i=0; i<select.options.length; i++){
-                        if(select.options[i].value === serviceName || select.options[i].text === serviceName) {
+                    for (let i = 0; i < select.options.length; i++) {
+                        if (select.options[i].value === serviceName || select.options[i].text === serviceName) {
                             select.selectedIndex = i;
-                            this.textContent = 'Selected ✓';
-                            this.style.background = '#22c55e';
-                            this.style.borderColor = '#22c55e';
-                            this.style.color = 'white';
+                            this.textContent = 'Applied to Form';
+                            this.classList.remove('btn-secondary');
+                            this.classList.add('btn-primary');
                             setTimeout(() => {
                                 this.textContent = 'Use This Suggestion';
-                                this.style.background = '';
-                                this.style.borderColor = '';
-                                this.style.color = '';
+                                this.classList.remove('btn-primary');
+                                this.classList.add('btn-secondary');
                             }, 2000);
                             break;
                         }
@@ -234,7 +238,7 @@
                 document.getElementById('ai-default-state').style.display = 'block';
                 document.getElementById('ai-loading-state').style.display = 'none';
             });
-        }, 800);
+        }, 700);
     });
 </script>
 {% endblock %}

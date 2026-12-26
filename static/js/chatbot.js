@@ -121,7 +121,7 @@
                         <input class="drawer-input" id="mem-year" placeholder="Year (e.g. 2021)">
                         <input class="drawer-input" id="mem-fuel" placeholder="Fuel (Petrol/Diesel)">
                         <input class="drawer-input" id="mem-reg" placeholder="Reg (MH30...)">
-                        <input class="drawer-input" id="mem-city" placeholder="City (e.g. Pusad)">
+                        <input class="drawer-input" id="mem-city" placeholder="City (e.g. Mumbai, Delhi)">
                     </div>
                     <div style="display:flex; gap:8px; margin-top:10px;">
                         <button class="drawer-btn" id="gb-mem-save">Save Memory</button>
@@ -376,7 +376,7 @@
         return new Promise((resolve) => {
             if (!navigator.geolocation) {
                 if (announce) {
-                    addBotSimple("📍 Browser GPS isn't supported here — using Pusad city center coordinates as fallback.");
+                    addBotSimple("📍 Browser GPS isn't supported here — using default India regional fallback coordinates. Tap SOS Map to pinpoint your exact location.");
                     userLocation = { lat: 19.9104, lng: 77.5686 };
                     updateGpsButtonUi(true);
                 }
@@ -395,11 +395,11 @@
                     resolve(userLocation);
                 },
                 () => {
-                    // Fallback to Pusad hub if GPS denied so user isn't stuck
+                    // Fallback to regional service hub coordinates if GPS denied
                     if (announce) {
                         userLocation = { lat: 19.9104, lng: 77.5686 };
                         updateGpsButtonUi(true);
-                        addBotSimple("📍 Location permission wasn't granted — using **Pusad hub** coordinates to show nearest verified garages.");
+                        addBotSimple("📍 Location permission wasn't granted — using fallback map coordinates so you can still preview nearby verified garages.");
                         document.getElementById('chatbot-input').value = 'Find nearest garage near me';
                         sendMessage();
                     }
@@ -866,7 +866,7 @@
         garages.forEach(g => {
             const card = document.createElement('div');
             card.className = 'garage-recommend-card' + (g.offers_service ? ' matched' : '');
-            const distText = g.distance_km != null ? `${g.distance_km} km` : escapeHtml(g.city || 'Pusad');
+            const distText = g.distance_km != null ? `${g.distance_km} km` : escapeHtml(g.city || 'India');
             const bookUrl = `/book/${encodeURIComponent(g._id)}?service=${encodeURIComponent(serviceName || '')}&problem=${encodeURIComponent(lastDiagnosedProblem || '')}`;
 
             card.innerHTML = `

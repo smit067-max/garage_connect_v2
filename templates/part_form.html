@@ -1,26 +1,33 @@
 {% extends 'base.html' %}
 {% block title %}Add New Part{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="page-header">
+<div class="container" style="max-width: 680px;">
+    <div class="mb-3">
+        <a href="{{ url_for('inventory') }}" class="btn btn-ghost btn-sm">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Inventory
+        </a>
+    </div>
+
+    <div class="page-header mb-4">
         <div>
-            <a href="{{ url_for('inventory') }}" class="btn btn-ghost">&larr; Back to Inventory</a>
-            <h2>Add New Part</h2>
+            <h1>Add New Spare Part</h1>
+            <p class="text-secondary mb-0">Register a part SKU in your workshop inventory for automatic job billing.</p>
         </div>
     </div>
-    
-    <div class="card">
+
+    <div class="card p-4">
         <form action="{{ url_for('add_part') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            
+
             <div class="form-group">
-                <label>Part Name</label>
-                <input type="text" name="name" class="form-control" required>
+                <label for="part-name" class="form-label">Part Name</label>
+                <input id="part-name" type="text" name="name" class="form-control" placeholder="e.g. Bosch Front Brake Pad Set" required>
             </div>
-            
+
             <div class="form-group">
-                <label>Category</label>
-                <select name="category" class="form-control" required>
+                <label for="part-category" class="form-label">Category</label>
+                <select id="part-category" name="category" class="form-control" required>
                     <option value="Brakes">Brakes</option>
                     <option value="Engine">Engine</option>
                     <option value="Electrical">Electrical</option>
@@ -29,23 +36,23 @@
                     <option value="Body">Body</option>
                 </select>
             </div>
-            
-            <div class="form-group">
-                <label>Quantity</label>
-                <input type="number" name="quantity" class="form-control" min="0" required>
+
+            <div class="grid-3" style="gap: 0.9rem;">
+                <div class="form-group">
+                    <label for="part-qty" class="form-label">Initial Stock Qty</label>
+                    <input id="part-qty" type="number" name="quantity" class="form-control" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="part-price" class="form-label">Unit Price (&#8377;)</label>
+                    <input id="part-price" type="number" name="unit_price" class="form-control" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="part-threshold" class="form-label">Low Stock Alert At</label>
+                    <input id="part-threshold" type="number" name="low_stock_threshold" class="form-control" min="1" value="5" required>
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label>Unit Price (&#8377;)</label>
-                <input type="number" name="unit_price" class="form-control" min="0" step="0.01" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Low Stock Threshold</label>
-                <input type="number" name="low_stock_threshold" class="form-control" min="1" value="5" required>
-            </div>
-            
-            <button type="submit" class="btn btn-primary">Add Part</button>
+
+            <button type="submit" class="btn btn-primary btn-lg mt-2">Add Part to Inventory</button>
         </form>
     </div>
 </div>

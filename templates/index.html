@@ -1,162 +1,554 @@
-{% extends 'base.html' %}
-{% block title %}Home{% endblock %}
+{% extends "base.html" %}
+{% block title %}Trusted Car Service, Instant Diagnostics &amp; Roadside SOS Across India{% endblock %}
+{% block main_class %}main-content-flush{% endblock %}
 
 {% block content %}
-<!-- HERO SECTION -->
-<section class="hero" style="min-height: 100vh; display: flex; align-items: center; background: linear-gradient(135deg, #0f172a, #2e1065, #1e3a8a); color: white; text-align: center; position: relative; overflow: hidden;">
-    <div class="container" style="position: relative; z-index: 2;">
-        <h1 style="font-family: 'Outfit', sans-serif; font-size: 4rem; font-weight: 800; margin-bottom: 1rem; animation: fadeInUp 1s ease;">Your Car Deserves the Best Care</h1>
-        <p style="font-size: 1.25rem; margin-bottom: 2rem; opacity: 0.9; animation: fadeInUp 1.2s ease;">AI-powered diagnostics • Transparent pricing • Certified mechanics</p>
-        <div class="hero-buttons" style="display: flex; gap: 1rem; justify-content: center; animation: fadeInUp 1.4s ease;">
-            <a href="{{ url_for('garages') }}" class="btn btn-primary">Book a Service</a>
-            <a href="{{ url_for('register') }}" class="btn btn-secondary">Register Your Garage</a>
+<!-- PINNED SCROLL-DRIVEN MECHANICAL CAR OPENING & EXPLOSION STUDIO -->
+<section class="cinema-runway" id="car-cinema" aria-label="Interactive mechanical car walkthrough">
+    <!-- Sticky Full-Viewport 60fps Canvas & Scrubber -->
+    <div class="cinema-backdrop-sticky" id="car-cinema-pin">
+        <div class="cinema-fallback-media" id="cinema-fallback-wrap" aria-hidden="true">
+            <img
+                id="cinema-fallback-car"
+                src="{{ url_for('static', filename='images/hero-car.png') }}"
+                alt="Modern obsidian performance car studio view"
+                class="cinema-fallback-car"
+                fetchpriority="high"
+                width="1280"
+                height="720"
+            >
+        </div>
+
+        <canvas
+            id="car-explosion-canvas"
+            class="cinema-canvas"
+            role="img"
+            aria-label="Interactive 3D vehicle animation: car enters studio, hood opens mechanically, and explodes into four inspectable systems on scroll."
+        ></canvas>
+
+        <div class="cinema-chrome-bottom">
+            <div class="container cinema-chrome-inner">
+                <div class="scroll-hint-pill" id="cinema-scroll-hint">
+                    <i class="fas fa-angles-down text-primary" aria-hidden="true"></i> Scroll to open car mechanics
+                </div>
+
+                <div class="cinema-scrubber" role="group" aria-label="Jump to mechanical stage">
+                    <button type="button" class="scrubber-pill active" data-stop="closed">Closed</button>
+                    <button type="button" class="scrubber-pill" data-stop="open">Bay Open</button>
+                    <button type="button" class="scrubber-pill" data-stop="exploded">Exploded</button>
+                    <button type="button" class="scrubber-pill" data-stop="specs">Specs</button>
+                </div>
+            </div>
         </div>
     </div>
-    <div style="position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); animation: bounce 2s infinite;">
-        <i class="fas fa-chevron-down" style="font-size: 2rem; opacity: 0.7;"></i>
+
+    <!-- In-Flow Narrative Chapters Gliding Smoothly Over the Sticky Studio Canvas -->
+    <div class="cinema-story-track" id="cinema-story-track">
+        <!-- Chapter 0: Hero Triage & Car Entrance -->
+        <div class="cinema-beat cinema-beat--hero" id="cinema-phase-hero">
+            <div class="container">
+                <div class="cinema-hero-col">
+                    <h1 class="hero-title">Car Care, Perfected Across India.</h1>
+                    <p class="hero-subtitle">
+                        Diagnose symptoms or engine sounds, compare clear parts-and-labour pricing, or summon roadside rescue.
+                    </p>
+
+                    <div class="triage-command-pill">
+                        <form id="hero-triage-form" class="triage-pill-bar" autocomplete="off">
+                            <div style="display:flex; align-items:center; gap:0.65rem; flex:1; min-width:0; width:100%;">
+                                <label for="hero-symptom-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Describe car problem</label>
+                                <i class="fas fa-magnifying-glass text-muted" aria-hidden="true"></i>
+                                <input
+                                    type="text"
+                                    id="hero-symptom-input"
+                                    class="triage-pill-input"
+                                    placeholder="What's happening with your car?"
+                                    required
+                                >
+                            </div>
+                            <button type="submit" id="hero-diagnose-btn" class="btn btn-secondary btn-sm">
+                                Check Issue <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                            </button>
+                        </form>
+
+                        <div class="triage-chips" aria-label="Common vehicle problems">
+                            <button type="button" class="triage-chip" data-symptom="Brakes squeaking loudly when slowing down">Brakes squeaking</button>
+                            <button type="button" class="triage-chip" data-symptom="AC blowing warm air in traffic">AC not cooling</button>
+                            <button type="button" class="triage-chip" data-symptom="Engine knocking and overheating">Engine noise</button>
+                            <button type="button" class="triage-chip" data-symptom="Starter clicking, car won't start">Battery dead</button>
+                        </div>
+
+                        <div id="hero-triage-result" class="triage-result" aria-live="polite">
+                            <div class="flex-between mb-2" style="flex-wrap: wrap; gap: 0.75rem;">
+                                <div>
+                                    <span class="text-sm text-muted d-block">Recommended Service</span>
+                                    <strong id="hero-res-service" style="font-size: 1.2rem; color: var(--accent-primary);">—</strong>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span id="hero-res-urgency" class="badge badge-pending">Standard</span>
+                                    <span id="hero-res-confidence" class="badge badge-secondary tabular-nums">Match</span>
+                                </div>
+                            </div>
+                            <p id="hero-res-keywords" class="text-sm text-secondary mb-3"></p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                                <a id="hero-res-garage-link" href="{{ url_for('garages') }}" class="btn btn-secondary btn-sm">
+                                    Find Qualified Garages <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                                </a>
+                                <button type="button" id="hero-ask-bot-btn" class="btn btn-ghost btn-sm">
+                                    <i class="fas fa-comments" aria-hidden="true"></i> Ask Mechanic Assistant
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.15rem;">
+                        <a href="{{ url_for('garages') }}" id="hero-primary-cta" class="btn btn-primary">
+                            Explore Garages <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ url_for('sos_page') }}" class="btn btn-danger">
+                            <i class="fas fa-location-crosshairs" aria-hidden="true"></i> 24/7 Roadside SOS
+                        </a>
+                    </div>
+
+                    <div class="telemetry-strip">
+                        <div class="telemetry-metric">
+                            <strong>{{ garage_count or 12 }} Verified Bays</strong>
+                            <span>Trusted Partner Workshops</span>
+                        </div>
+                        <div class="telemetry-metric">
+                            <strong>Clear Estimates</strong>
+                            <span>Itemized Parts &amp; Labour</span>
+                        </div>
+                        <div class="telemetry-metric">
+                            <strong>Pan-India SOS</strong>
+                            <span>Instant Breakdown Help</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 1: Hood Unlatched Mechanically -->
+        <div class="cinema-beat cinema-beat--open" id="cinema-phase-open">
+            <div class="container">
+                <div class="cinema-open-col">
+                    <h2 class="mb-2">Pop the Hood Before You Pay.</h2>
+                    <p class="text-secondary mb-4">
+                        Listen for knocks, scan dashboard warning lights, and confirm likely causes before visiting any repair bay.
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                        <a href="{{ url_for('garages', search='Engine Repair') }}" class="btn btn-secondary btn-sm">
+                            Engine Specialists <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                        </a>
+                        <button type="button" class="btn btn-ghost btn-sm" id="open-sound-trigger" onclick="document.getElementById('part-dock-sound-btn')?.click()">
+                            <i class="fas fa-microphone-lines" aria-hidden="true"></i> Sound Check
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 2: Full Mechanical 4-Layer Axis Explosion -->
+        <div class="cinema-beat cinema-beat--exploded" id="cinema-phase-exploded">
+            <div class="container" style="display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:2rem;">
+                <div class="cinema-exploded-head">
+                    <h2>Four Mechanical Layers. Inspected In Seconds.</h2>
+                    <p class="text-secondary mb-0">Tap any separated assembly to inspect typical repair costs and specialist workshops.</p>
+                </div>
+
+                <div class="cinema-part-dock" role="region" aria-label="Vehicle assembly inspection panel">
+                    <div class="part-tab-row" role="group" aria-label="Select vehicle mechanical assembly">
+                        <button type="button" class="part-tab-pill" data-part="shell" aria-pressed="false">Body &amp; Cabin</button>
+                        <button type="button" class="part-tab-pill" data-part="engine" aria-pressed="false">Engine &amp; Turbos</button>
+                        <button type="button" class="part-tab-pill active" data-part="brakes" aria-pressed="true">Brakes &amp; Alloy Hub</button>
+                        <button type="button" class="part-tab-pill" data-part="chassis" aria-pressed="false">Chassis &amp; ECU Core</button>
+                    </div>
+
+                    <div class="part-dock-body">
+                        <div style="flex: 1; min-width: 240px;">
+                            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.25rem;">
+                                <strong id="part-dock-title" style="font-family: 'Unbounded', sans-serif; font-size: 1rem;">Brakes, Suspension &amp; Alloy Hub</strong>
+                                <span id="part-dock-est" class="badge badge-primary tabular-nums">Typical ₹1,200 – ₹4,500</span>
+                            </div>
+                            <p id="part-dock-desc" class="text-secondary text-sm mb-0">
+                                Squeaking pads, ventilated disc skimming, coilover struts, alignment &amp; tyres.
+                            </p>
+                        </div>
+
+                        <div style="display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap;">
+                            <a id="part-dock-link" href="{{ url_for('garages', search='Brake Repair') }}" class="btn btn-secondary btn-sm">
+                                Book Checkup <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                            </a>
+                            <button type="button" id="part-dock-sound-btn" class="btn btn-ghost btn-sm">
+                                <i class="fas fa-microphone-lines" aria-hidden="true"></i> Sound Check
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 3: Architectural Spec Settle -->
+        <div class="cinema-beat cinema-beat--specs" id="cinema-phase-specs">
+            <div class="container">
+                <div class="specs-horizon-box">
+                    <h2 class="mb-2">Every Part Accounted For Before Work Begins</h2>
+
+                    <div class="spec-columns">
+                        <div class="spec-col-item">
+                            <div class="spec-col-num">12</div>
+                            <div class="spec-col-title">Service Specialties</div>
+                            <p class="spec-col-desc">Periodic care, engine overhaul, AC cooling, brakes, and tyres.</p>
+                        </div>
+                        <div class="spec-col-item">
+                            <div class="spec-col-num">8</div>
+                            <div class="spec-col-title">Sound Fault Signatures</div>
+                            <p class="spec-col-desc">Detect brake squeal, belt chirp, bearing hum, and knock cues.</p>
+                        </div>
+                        <div class="spec-col-item">
+                            <div class="spec-col-num">{{ garage_count or 12 }}</div>
+                            <div class="spec-col-title">Approved Workshops</div>
+                            <p class="spec-col-desc">Vetted garages with verified reviews and spares billing.</p>
+                        </div>
+                        <div class="spec-col-item">
+                            <div class="spec-col-num">1–500 km</div>
+                            <div class="spec-col-title">Live SOS Radar</div>
+                            <p class="spec-col-desc">Strict radius filter connecting you directly to the nearest bay.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem;">
+                        <button type="button" id="specs-diagnose-btn" class="btn btn-secondary">
+                            Diagnose Your Car <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                        </button>
+                        <a href="{{ url_for('garages') }}" class="btn btn-secondary">Browse Garages</a>
+                        <a href="{{ url_for('sos_page') }}" class="btn btn-danger">Roadside SOS</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section class="container" style="padding: 5rem 0; text-align: center;">
-    <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.5rem; margin-bottom: 3rem;">How It Works</h2>
-    <div class="grid-3" style="position: relative;">
-        <!-- Connecting Line -->
-        <div style="position: absolute; top: 40px; left: 15%; right: 15%; height: 2px; background: rgba(255,255,255,0.1); z-index: -1;"></div>
-        
-        <div class="step-item" style="display: flex; flex-direction: column; align-items: center;">
-            <div style="width: 80px; height: 80px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(37,99,235,0.3);">
-                <i class="fas fa-wrench"></i>
-            </div>
-            <h3 style="margin-bottom: 0.5rem;">Choose Your Service</h3>
-            <p style="color: #94a3b8;">Select from a wide range of repair and maintenance services.</p>
+<!-- STUDIO BAY SHOWCASE & CUSTOMER PROMISE -->
+<section class="workflow-band">
+    <div class="container bay-showcase-grid">
+        <div class="bay-visual-frame">
+            <img
+                src="{{ url_for('static', filename='images/workshop-bay.png') }}"
+                alt="Clean modern multi-brand automotive diagnostic and hydraulic service bay"
+                loading="lazy"
+                width="1280"
+                height="720"
+            >
         </div>
-        
-        <div class="step-item" style="display: flex; flex-direction: column; align-items: center;">
-            <div style="width: 80px; height: 80px; border-radius: 50%; background: #ea580c; color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(234,88,12,0.3);">
-                <i class="fas fa-cogs"></i>
+
+        <div>
+            <h2 class="mb-2">Workshop Quality Without the Guesswork.</h2>
+            <p class="text-secondary mb-4">Everything designed around faster turnarounds, fair pricing, and peace of mind for every Indian driver.</p>
+
+            <div class="workflow-list">
+                <div class="workflow-step active-accent">
+                    <div class="step-marker"><i class="fas fa-stethoscope" aria-hidden="true"></i> Check Before Visiting</div>
+                    <h3>Instant Repair Clarity</h3>
+                    <p class="text-secondary mb-0">
+                        Describe a problem, upload a photo, or check strange engine sounds from your phone before visiting any workshop.
+                    </p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-marker"><i class="fas fa-warehouse" aria-hidden="true"></i> Book With Confidence</div>
+                    <h3>Vetted Multi-Brand Garages</h3>
+                    <p class="text-secondary mb-0">
+                        Pick top-rated workshops filtered by service capability, verified customer reviews, and real open hours.
+                    </p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-marker"><i class="fas fa-receipt" aria-hidden="true"></i> Pay Fairly</div>
+                    <h3>Transparent Parts &amp; Labour Bills</h3>
+                    <p class="text-secondary mb-0">
+                        Follow live repair progress from pickup to completion with every spare part itemized cleanly on your invoice.
+                    </p>
+                </div>
             </div>
-            <h3 style="margin-bottom: 0.5rem;">We Fix It Right</h3>
-            <p style="color: #94a3b8;">Expert mechanics handle your car with top-quality parts.</p>
-        </div>
-        
-        <div class="step-item" style="display: flex; flex-direction: column; align-items: center;">
-            <div style="width: 80px; height: 80px; border-radius: 50%; background: #16a34a; color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(22,163,74,0.3);">
-                <i class="fas fa-car"></i>
-            </div>
-            <h3 style="margin-bottom: 0.5rem;">Drive Happy</h3>
-            <p style="color: #94a3b8;">Get back on the road safely and smoothly.</p>
         </div>
     </div>
 </section>
 
-<!-- SERVICES GRID -->
-<section style="background: rgba(255,255,255,0.02); padding: 5rem 0;">
+<!-- FILTERABLE SERVICES BENTO DIRECTORY -->
+<section class="services-band" id="services">
     <div class="container">
-        <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.5rem; text-align: center; margin-bottom: 3rem;">Our Popular Services</h2>
-        <div class="grid-4">
-            <!-- Service Cards -->
-            {% set services = [
-                ('Oil Change', 'fa-oil-can', 'Complete fluid replacement'),
-                ('Brake Repair', 'fa-car-crash', 'Pads & rotor inspection'),
-                ('Battery Replacement', 'fa-battery-full', 'New battery installation'),
-                ('AC Repair', 'fa-snowflake', 'Cooling system fix'),
-                ('Engine Repair', 'fa-cogs', 'Deep engine diagnostics'),
-                ('Clutch Repair', 'fa-dharmachakra', 'Smooth transmission'),
-                ('Suspension', 'fa-car-side', 'Shock absorbers & struts'),
-                ('Electrical', 'fa-bolt', 'Wiring & electronics'),
-                ('Tyre Replacement', 'fa-truck-monster', 'New tyres & alignment'),
-                ('Body Repair', 'fa-hammer', 'Dents & paint jobs'),
-                ('Transmission', 'fa-tools', 'Gearbox servicing'),
-                ('Radiator', 'fa-temperature-low', 'Coolant flush & repair')
-            ] %}
-            
-            {% for name, icon, desc in services %}
-            <div class="card service-card" style="text-align: center; padding: 2rem; transition: all 0.3s ease; cursor: pointer;">
-                <i class="fas {{ icon }}" style="font-size: 2.5rem; color: #ea580c; margin-bottom: 1rem;"></i>
-                <h3 style="margin-bottom: 0.5rem;">{{ name }}</h3>
-                <p style="color: #94a3b8; font-size: 0.9rem;">{{ desc }}</p>
+        <div class="flex-between mb-4" style="flex-wrap: wrap; gap: 1.25rem;">
+            <div>
+                <h2>Every Repair Specialty Under One Roof</h2>
+                <p class="text-secondary mb-0">Choose what your car needs today and match directly with qualified Indian workshops.</p>
             </div>
-            {% endfor %}
+            <div class="service-filter-pills" role="group" aria-label="Filter service categories">
+                <button type="button" class="btn btn-primary btn-sm svc-filter active" data-group="all">All Services</button>
+                <button type="button" class="btn btn-ghost btn-sm svc-filter" data-group="care">Periodic Care</button>
+                <button type="button" class="btn btn-ghost btn-sm svc-filter" data-group="powertrain">Engine &amp; Brakes</button>
+                <button type="button" class="btn btn-ghost btn-sm svc-filter" data-group="tech">Electrical &amp; AC</button>
+            </div>
+        </div>
+
+        <div class="grid-4" id="services-grid" style="gap: 1.15rem;">
+            <a href="{{ url_for('garages', search='General Service') }}" class="service-link-card" data-group="care">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-wrench" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>General Service</h3>
+                <p>Complete seasonal checkup, filter cleaning, and fluid top-ups.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Oil Change') }}" class="service-link-card" data-group="care">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-oil-can" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Oil Change</h3>
+                <p>Synthetic or mineral engine oil replacement with genuine oil filters.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Brake Repair') }}" class="service-link-card" data-group="powertrain">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-compact-disc" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Brake Repair</h3>
+                <p>Brake pads, rotor skimming, drum cleaning, and fluid bleeding.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Engine Repair') }}" class="service-link-card" data-group="powertrain">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-gears" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Engine Repair</h3>
+                <p>Misfires, overheating fixes, timing belts, and gasket seals.</p>
+            </a>
+            <a href="{{ url_for('garages', search='AC Repair') }}" class="service-link-card" data-group="tech">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-snowflake" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>AC Repair</h3>
+                <p>Gas recharge, compressor testing, and cabin cooling restoration.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Battery') }}" class="service-link-card" data-group="tech">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-car-battery" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Battery Service</h3>
+                <p>Voltage load test, alternator checks, and jump-start rescue.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Tire') }}" class="service-link-card" data-group="care">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-circle-dot" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Tyre &amp; Alignment</h3>
+                <p>Wheel balancing, 4-wheel alignment, and puncture repair.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Electrical') }}" class="service-link-card" data-group="tech">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-bolt" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Electrical Care</h3>
+                <p>OBD warning light diagnostics, starter motors, and wiring fixes.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Suspension') }}" class="service-link-card" data-group="powertrain">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-arrows-up-down" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Suspension Work</h3>
+                <p>Shock absorbers, tie rods, lower arms, and smooth ride tuning.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Transmission') }}" class="service-link-card" data-group="powertrain">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-sliders" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Clutch &amp; Gearbox</h3>
+                <p>Clutch plate kits, flywheel servicing, and transmission fluid care.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Body') }}" class="service-link-card" data-group="care">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-paint-roller" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Body &amp; Paint</h3>
+                <p>Dent pulling, bumper repair, and booth color-matching.</p>
+            </a>
+            <a href="{{ url_for('garages', search='Wash') }}" class="service-link-card" data-group="care">
+                <div class="service-card-top">
+                    <span class="service-icon-orb"><i class="fas fa-droplet" aria-hidden="true"></i></span>
+                    <span class="service-arrow-circle"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </div>
+                <h3>Wash &amp; Detailing</h3>
+                <p>Foam wash, interior deep clean, and ceramic paint protection.</p>
+            </a>
         </div>
     </div>
 </section>
 
-<!-- WHY GARAGECONNECT -->
-<section class="container" style="padding: 5rem 0;">
-    <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.5rem; text-align: center; margin-bottom: 3rem;">Why Choose GarageConnect?</h2>
-    <div class="grid-4 text-center">
-        <div class="card" style="padding: 2rem; border-top: 4px solid #2563eb;">
-            <i class="fas fa-brain" style="font-size: 2rem; color: #2563eb; margin-bottom: 1rem;"></i>
-            <h3>AI Diagnosis</h3>
-            <p style="color: #94a3b8; font-size: 0.9rem;">Smart problem detection</p>
+<!-- DRIVER TRUST PILLARS & BUSINESS CTA -->
+<section class="standards-band">
+    <div class="container">
+        <div class="grid-4 mb-5" style="gap: 1.15rem;">
+            <div class="standard-item">
+                <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                <h3>Admin-Verified Workshops</h3>
+                <p class="text-secondary text-sm mb-0">Every partner garage passes platform verification before accepting live customer bookings.</p>
+            </div>
+            <div class="standard-item">
+                <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+                <h3>Zero Surprise Billing</h3>
+                <p class="text-secondary text-sm mb-0">View exact labour charges alongside workshop-logged spare parts before closing your job.</p>
+            </div>
+            <div class="standard-item">
+                <i class="fas fa-truck-pickup" aria-hidden="true"></i>
+                <h3>Emergency Highway SOS</h3>
+                <p class="text-secondary text-sm mb-0">Share your GPS location once to call or request emergency help from the closest open bay.</p>
+            </div>
+            <div class="standard-item">
+                <i class="fas fa-microphone-lines" aria-hidden="true"></i>
+                <h3>24/7 GarageBot Support</h3>
+                <p class="text-secondary text-sm mb-0">Ask car questions, share photos, or check unusual engine sounds anytime for instant guidance.</p>
+            </div>
         </div>
-        <div class="card" style="padding: 2rem; border-top: 4px solid #16a34a;">
-            <i class="fas fa-tag" style="font-size: 2rem; color: #16a34a; margin-bottom: 1rem;"></i>
-            <h3>Transparent Pricing</h3>
-            <p style="color: #94a3b8; font-size: 0.9rem;">No hidden charges</p>
-        </div>
-        <div class="card" style="padding: 2rem; border-top: 4px solid #ea580c;">
-            <i class="fas fa-certificate" style="font-size: 2rem; color: #ea580c; margin-bottom: 1rem;"></i>
-            <h3>Certified Mechanics</h3>
-            <p style="color: #94a3b8; font-size: 0.9rem;">Verified experts</p>
-        </div>
-        <div class="card" style="padding: 2rem; border-top: 4px solid #8b5cf6;">
-            <i class="fas fa-cog" style="font-size: 2rem; color: #8b5cf6; margin-bottom: 1rem;"></i>
-            <h3>Genuine Parts</h3>
-            <p style="color: #94a3b8; font-size: 0.9rem;">OEM quality parts</p>
+
+        <div class="card flex-between" style="flex-wrap: wrap; gap: 1.5rem; align-items: center;">
+            <div>
+                <h2 class="mb-1">Ready for Hassle-Free Car Care Anywhere in India?</h2>
+                <p class="text-secondary mb-0">Book a trusted mechanic in under a minute or grow your workshop business on GarageConnect.</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                <a href="{{ url_for('garages') }}" class="btn btn-primary">
+                    Find a Garage <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                </a>
+                <a href="{{ url_for('sos_page') }}" class="btn btn-danger">Roadside SOS</a>
+                <a href="{{ url_for('register') }}" class="btn btn-ghost">Partner Your Garage</a>
+            </div>
         </div>
     </div>
 </section>
+{% endblock %}
 
-<!-- STATS SECTION -->
-<section style="background: linear-gradient(135deg, #1e1b4b, #312e81); padding: 4rem 0;">
-    <div class="container grid-4 text-center">
-        <div>
-            <div style="font-size: 3rem; font-weight: 800; color: white; font-family: 'Outfit', sans-serif;">500+</div>
-            <div style="color: #a5b4fc; font-weight: 500;">Garages</div>
-        </div>
-        <div>
-            <div style="font-size: 3rem; font-weight: 800; color: white; font-family: 'Outfit', sans-serif;">10k+</div>
-            <div style="color: #a5b4fc; font-weight: 500;">Bookings</div>
-        </div>
-        <div>
-            <div style="font-size: 3rem; font-weight: 800; color: white; font-family: 'Outfit', sans-serif;">50+</div>
-            <div style="color: #a5b4fc; font-weight: 500;">Cities</div>
-        </div>
-        <div>
-            <div style="font-size: 3rem; font-weight: 800; color: white; font-family: 'Outfit', sans-serif;">4.8★</div>
-            <div style="color: #a5b4fc; font-weight: 500;">Average Rating</div>
-        </div>
-    </div>
-</section>
+{% block extra_js %}
+<script>
+window.GARAGE_CINEMA_ASSETS = {
+    closed: "{{ url_for('static', filename='images/hero-car.png') }}",
+    open: "{{ url_for('static', filename='images/car-open.png') }}",
+    shell: "{{ url_for('static', filename='images/layer-shell.png') }}",
+    engine: "{{ url_for('static', filename='images/layer-engine.png') }}",
+    brakes: "{{ url_for('static', filename='images/layer-brakes.png') }}",
+    chassis: "{{ url_for('static', filename='images/layer-chassis.png') }}"
+};
+</script>
+<script src="{{ url_for('static', filename='vendor/gsap/gsap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/gsap/ScrollTrigger.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/car_cinema.js', v='12') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Filterable 12-Service Bento Grid
+    document.querySelectorAll('.svc-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.svc-filter').forEach(b => {
+                b.classList.remove('btn-primary', 'active');
+                b.classList.add('btn-ghost');
+            });
+            btn.classList.remove('btn-ghost');
+            btn.classList.add('btn-primary', 'active');
 
-<!-- CTA BANNER -->
-<section class="container" style="padding: 5rem 0;">
-    <div class="card" style="text-align: center; padding: 4rem 2rem; background: linear-gradient(45deg, rgba(37,99,235,0.1), rgba(234,88,12,0.1)); border: 1px solid rgba(255,255,255,0.1);">
-        <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.5rem; margin-bottom: 1rem;">Ready to get started?</h2>
-        <p style="color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem;">Join thousands of happy customers and trusted mechanics today.</p>
-        <div style="display: flex; gap: 1rem; justify-content: center;">
-            <a href="{{ url_for('register') }}" class="btn btn-primary">Create an Account</a>
-            <a href="{{ url_for('garages') }}" class="btn btn-ghost">Browse Garages</a>
-        </div>
-    </div>
-</section>
+            const group = btn.getAttribute('data-group');
+            document.querySelectorAll('#services-grid .service-link-card').forEach(card => {
+                card.style.display = (group === 'all' || card.getAttribute('data-group') === group) ? 'flex' : 'none';
+            });
+        });
+    });
 
-<style>
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+    // 2. Live Customer Quick-Triage (/api/diagnose)
+    const form = document.getElementById('hero-triage-form');
+    const input = document.getElementById('hero-symptom-input');
+    const btn = document.getElementById('hero-diagnose-btn');
+    const resultBox = document.getElementById('hero-triage-result');
+    const resService = document.getElementById('hero-res-service');
+    const resUrgency = document.getElementById('hero-res-urgency');
+    const resConfidence = document.getElementById('hero-res-confidence');
+    const resKeywords = document.getElementById('hero-res-keywords');
+    const resGarageLink = document.getElementById('hero-res-garage-link');
+
+    async function runQuickTriage(symptomText) {
+        const text = (symptomText || '').trim();
+        if (!text) return;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Checking...';
+        try {
+            const resp = await fetch('/api/diagnose', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
+            });
+            const data = await resp.json();
+            const service = data.predicted_service || 'General Service';
+            const rawConf = Number(data.confidence || 0);
+            const confidence = Math.round(rawConf <= 1 ? rawConf * 100 : rawConf);
+            const urgency = data.urgency || 'Medium';
+            const matched = Array.isArray(data.keywords_matched) ? data.keywords_matched : [];
+
+            resService.textContent = service;
+            resConfidence.textContent = confidence + '% Match';
+            resUrgency.textContent = urgency + ' Urgency';
+            resUrgency.className = 'badge ' + (
+                urgency.toLowerCase() === 'high' ? 'badge-cancelled'
+                : urgency.toLowerCase() === 'low' ? 'badge-completed'
+                : 'badge-pending'
+            );
+            resKeywords.textContent = matched.length
+                ? 'Symptoms noted: ' + matched.join(', ')
+                : 'Matched to certified specialists ready to help.';
+            resGarageLink.href = '/garages?search=' + encodeURIComponent(service);
+            resultBox.classList.add('visible');
+            document.querySelector('.cinema-hero-col')?.classList.add('triage-active');
+        } catch (err) {
+            resService.textContent = 'General Inspection Recommended';
+            resConfidence.textContent = 'Checkup';
+            resUrgency.textContent = 'Standard';
+            resUrgency.className = 'badge badge-pending';
+            resKeywords.textContent = 'Open the Mechanic Assistant below for personalized repair advice.';
+            resultBox.classList.add('visible');
+            document.querySelector('.cinema-hero-col')?.classList.add('triage-active');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Check Issue <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>';
+        }
     }
-    @keyframes bounce {
-        0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
-        40% { transform: translateY(-20px) translateX(-50%); }
-        60% { transform: translateY(-10px) translateX(-50%); }
-    }
-    .service-card:hover {
-        transform: translateY(-5px);
-        border-color: #ea580c;
-        box-shadow: 0 10px 25px rgba(234,88,12,0.1);
-    }
-</style>
+
+    form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runQuickTriage(input.value);
+    });
+
+    document.querySelectorAll('.triage-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const symptom = chip.getAttribute('data-symptom') || chip.textContent;
+            input.value = symptom;
+            runQuickTriage(symptom);
+        });
+    });
+
+    document.getElementById('hero-ask-bot-btn')?.addEventListener('click', () => {
+        const win = document.getElementById('chatbot-window');
+        const toggle = document.getElementById('chatbot-toggle');
+        if (win && !win.classList.contains('open') && toggle) toggle.click();
+        if (input && input.value.trim()) {
+            const chatInput = document.getElementById('chatbot-input');
+            if (chatInput) {
+                chatInput.value = input.value.trim();
+                chatInput.focus();
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

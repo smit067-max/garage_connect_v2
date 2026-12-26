@@ -4,20 +4,21 @@ let radiusCircle;
 let garageMarkers = [];
 
 const darkMapStyle = [
-    {elementType: 'geometry', stylers: [{color: '#1e293b'}]},
-    {elementType: 'labels.text.stroke', stylers: [{color: '#1e293b'}]},
-    {elementType: 'labels.text.fill', stylers: [{color: '#94a3b8'}]},
-    {featureType: 'road', elementType: 'geometry', stylers: [{color: '#334155'}]},
-    {featureType: 'road', elementType: 'geometry.stroke', stylers: [{color: '#475569'}]},
-    {featureType: 'water', elementType: 'geometry', stylers: [{color: '#0f172a'}]},
-    {featureType: 'poi', elementType: 'geometry', stylers: [{color: '#283548'}]},
-    {featureType: 'transit', elementType: 'geometry', stylers: [{color: '#283548'}]}
+    {elementType: 'geometry', stylers: [{color: '#151a21'}]},
+    {elementType: 'labels.text.stroke', stylers: [{color: '#0d1014'}]},
+    {elementType: 'labels.text.fill', stylers: [{color: '#b8c2cf'}]},
+    {featureType: 'road', elementType: 'geometry', stylers: [{color: '#232b36'}]},
+    {featureType: 'road', elementType: 'geometry.stroke', stylers: [{color: '#344050'}]},
+    {featureType: 'water', elementType: 'geometry', stylers: [{color: '#0d1014'}]},
+    {featureType: 'poi', elementType: 'geometry', stylers: [{color: '#1d242e'}]},
+    {featureType: 'transit', elementType: 'geometry', stylers: [{color: '#1d242e'}]}
 ];
 
 function initMap() {
     map = new google.maps.Map(document.getElementById('sos-map'), {
         center: {lat: 20.5937, lng: 78.9629},
         zoom: 5,
+        backgroundColor: '#0d1016',
         styles: darkMapStyle,
         disableDefaultUI: true,
         zoomControl: true,
@@ -97,11 +98,11 @@ async function fetchNearbyGarages(lat, lng, radius, strict = true) {
 
     if (map && window.google && google.maps) {
         radiusCircle = new google.maps.Circle({
-            strokeColor: '#f97316',
-            strokeOpacity: 0.7,
+            strokeColor: '#ff7324',
+            strokeOpacity: 0.8,
             strokeWeight: 2,
-            fillColor: '#f97316',
-            fillOpacity: 0.1,
+            fillColor: '#ff7324',
+            fillOpacity: 0.12,
             map: map,
             center: {lat: parseFloat(lat), lng: parseFloat(lng)},
             radius: parseFloat(radius) * 1000
@@ -121,12 +122,12 @@ async function fetchNearbyGarages(lat, lng, radius, strict = true) {
                 ? `<p>Nearest partner garage is <strong>${data.nearest_km} km</strong> away.</p>`
                 : `<p>Try increasing the search radius above.</p>`;
             const expandBtn = data.nearest_km != null
-                ? `<button type="button" class="btn-primary" style="margin-top:0.8rem; padding:8px 16px;" onclick="fetchNearbyGarages(${lat}, ${lng}, ${radius}, false)">📍 Show Nearest Partner Garages (${data.nearest_km} km)</button>`
+                ? `<button type="button" class="btn btn-primary btn-sm mt-3" onclick="fetchNearbyGarages(${lat}, ${lng}, ${radius}, false)"><i class="fas fa-location-dot" aria-hidden="true"></i> Show Nearest Partner Garages (${data.nearest_km} km)</button>`
                 : '';
             listContainer.innerHTML = `
                 <div class="sos-empty-state">
-                    <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
-                    <h4>0 garages within ${radius} km</h4>
+                    <div style="font-size: 2.5rem; margin-bottom: 0.75rem; color: var(--accent-primary);"><i class="fas fa-radar fa-magnifying-glass-location" aria-hidden="true"></i></div>
+                    <h2>0 garages within ${radius} km</h2>
                     ${nearestNote}
                     ${expandBtn}
                 </div>
@@ -153,7 +154,7 @@ async function fetchNearbyGarages(lat, lng, radius, strict = true) {
                 const marker = new google.maps.Marker({
                     position: {lat: gLat, lng: gLng},
                     map: map,
-                    icon: 'http://maps.google.com/mapfiles/ms/icons/orange-dot.png',
+                    icon: 'https://maps.google.com/mapfiles/ms/icons/orange-dot.png',
                     title: garage.name
                 });
                 garageMarkers.push(marker);
@@ -164,11 +165,11 @@ async function fetchNearbyGarages(lat, lng, radius, strict = true) {
                         <div class="sos-info-window">
                             <h4>${garage.name}</h4>
                             <div class="distance">${distKm} km away</div>
-                            <div class="rating">⭐ ${garage.rating || 0}</div>
+                            <div class="rating">&#9733; ${garage.rating || 0}</div>
                             <div class="actions">
-                                <a href="tel:${garage.phone}" class="sos-info-btn-call">📞 Call</a>
-                                <a href="${dirUrl}" target="_blank" class="sos-info-btn-dir">🗺️ Dir</a>
-                                <button onclick="openBookingModal('${garage._id}')" class="sos-info-btn-book">🚨 Book</button>
+                                <a href="tel:${garage.phone}" class="sos-info-btn-call">Call</a>
+                                <a href="${dirUrl}" target="_blank" class="sos-info-btn-dir">Directions</a>
+                                <button onclick="openBookingModal('${garage._id}')" class="sos-info-btn-book">SOS Book</button>
                             </div>
                         </div>
                     `
@@ -184,14 +185,14 @@ async function fetchNearbyGarages(lat, lng, radius, strict = true) {
             card.className = 'sos-garage-card';
             card.innerHTML = `
                 <div class="sos-garage-distance">${distKm} km</div>
-                <h4>${garage.name}</h4>
-                <div class="sos-garage-rating">⭐ ${garage.rating || 0} • ${garage.city || 'Unknown'}</div>
+                <h2>${garage.name}</h2>
+                <div class="sos-garage-rating"><i class="fas fa-star" aria-hidden="true"></i> ${garage.rating || 0} &middot; ${garage.city || 'India'}</div>
                 <div class="sos-garage-services">${(garage.services || []).join(', ')}</div>
-                <div class="sos-garage-hours">🕐 ${garage.operating_hours || 'Contact for hours'}</div>
+                <div class="sos-garage-hours"><i class="fas fa-clock" aria-hidden="true"></i> ${garage.operating_hours || 'Contact for hours'}</div>
                 <div class="sos-garage-actions">
-                    <a href="tel:${garage.phone}" class="sos-btn-call">📞 Call</a>
-                    <a href="${dirUrl}" target="_blank" class="sos-btn-directions">🗺️ Directions</a>
-                    <button onclick="openBookingModal('${garage._id}')" class="sos-btn-book">🚨 Book</button>
+                    <a href="tel:${garage.phone}" class="sos-btn-call"><i class="fas fa-phone" aria-hidden="true"></i> Call</a>
+                    <a href="${dirUrl}" target="_blank" class="sos-btn-directions"><i class="fas fa-diamond-turn-right" aria-hidden="true"></i> Map</a>
+                    <button type="button" onclick="openBookingModal('${garage._id}')" class="sos-btn-book"><i class="fas fa-bolt" aria-hidden="true"></i> Book</button>
                 </div>
             `;
             listContainer.appendChild(card);

@@ -1,17 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}🆘 SOS Emergency{% endblock %}
+{% block title %}SOS Emergency Dispatch{% endblock %}
+{% block main_class %}main-content-flush{% endblock %}
+
 {% block extra_css %}
 <style>
   /* Override container for full-width map */
   .sos-page .container { max-width: 100%; padding: 0; }
 </style>
 {% endblock %}
+
 {% block content %}
 <div class="sos-page">
     <!-- Status Bar -->
     <div class="sos-status-bar" id="sos-status">
-        <div class="sos-status-icon">🔍</div>
-        <div class="sos-status-text">Tap the button below to share your location and find nearby garages</div>
+        <div class="sos-status-icon"><i class="fas fa-radar fa-location-crosshairs" aria-hidden="true"></i></div>
+        <div class="sos-status-text">Tap Share My Location to find verified workshops within your chosen radius.</div>
     </div>
 
     <!-- Main SOS Container -->
@@ -19,19 +22,19 @@
         <!-- Map Section -->
         <div class="sos-map-section">
             <div id="sos-map" class="sos-map"></div>
-            
+
             <!-- Locate Me Button (overlays on map) -->
-            <button id="locate-btn" class="sos-locate-btn" onclick="locateUser()">
-                <i class="fas fa-crosshairs"></i> Share My Location
+            <button type="button" id="locate-btn" class="sos-locate-btn" onclick="locateUser()">
+                <i class="fas fa-crosshairs" aria-hidden="true"></i> Share My Location
             </button>
         </div>
 
         <!-- Sidebar: Nearby Garages List -->
-        <div class="sos-sidebar" id="sos-sidebar">
+        <aside class="sos-sidebar" id="sos-sidebar" aria-label="Nearby emergency workshops">
             <div class="sos-sidebar-header">
-                <h3>🆘 Nearby Garages</h3>
+                <h1><i class="fas fa-triangle-exclamation text-danger" aria-hidden="true"></i> Nearby Garages</h1>
                 <div class="sos-radius-control">
-                    <label>Search Radius:</label>
+                    <label for="radius-select">Search Radius:</label>
                     <select id="radius-select" onchange="if(window.userLat && window.userLng) fetchNearbyGarages(window.userLat, window.userLng, this.value)">
                         <option value="1">1 km</option>
                         <option value="2">2 km</option>
@@ -43,50 +46,56 @@
                     </select>
                 </div>
             </div>
-            
+
             <div id="garage-list" class="sos-garage-list">
                 <!-- Initial state -->
                 <div class="sos-empty-state" id="initial-state">
-                    <div style="font-size: 4rem; margin-bottom: 1rem;">📍</div>
-                    <h4>Share Your Location</h4>
-                    <p>We need your location to find garages near you.</p>
+                    <div style="font-size: 2.5rem; margin-bottom: 0.75rem; color: var(--accent-primary);">
+                        <i class="fas fa-location-dot" aria-hidden="true"></i>
+                    </div>
+                    <h2>Share Your Location</h2>
+                    <p class="mb-0">Tap Share My Location to scan nearby garages.</p>
                 </div>
             </div>
-        </div>
+        </aside>
     </div>
 
     <!-- Emergency Booking Modal -->
     <div class="sos-modal-overlay" id="booking-modal" style="display:none;">
-        <div class="sos-modal">
+        <div class="sos-modal" role="dialog" aria-modal="true" aria-labelledby="sos-modal-title">
             <div class="sos-modal-header">
-                <h3>🚨 Emergency Booking</h3>
-                <button class="sos-modal-close" onclick="closeBookingModal()">&times;</button>
+                <h2 id="sos-modal-title" style="margin: 0; color: #ffffff; font-size: 1.35rem;">
+                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Emergency Dispatch Request
+                </h2>
+                <button type="button" class="sos-modal-close" aria-label="Close modal" onclick="closeBookingModal()">&times;</button>
             </div>
             <form id="emergency-booking-form" onsubmit="submitEmergencyBooking(event)">
                 <input type="hidden" id="modal-garage-id">
                 <input type="hidden" id="modal-user-lat">
                 <input type="hidden" id="modal-user-lng">
                 <div class="form-group">
-                    <label>Your Phone Number *</label>
+                    <label for="modal-phone" class="form-label">Your Phone Number *</label>
                     <input type="tel" id="modal-phone" class="form-control" placeholder="e.g. 9876543210" required>
                 </div>
                 <div class="form-group">
-                    <label>Vehicle (Make & Model)</label>
+                    <label for="modal-vehicle" class="form-label">Vehicle (Make &amp; Model)</label>
                     <input type="text" id="modal-vehicle" class="form-control" placeholder="e.g. Maruti Swift">
                 </div>
                 <div class="form-group">
-                    <label>What happened?</label>
-                    <textarea id="modal-problem" class="form-control" rows="3" placeholder="e.g. Car broke down, engine won't start..."></textarea>
+                    <label for="modal-problem" class="form-label">What happened?</label>
+                    <textarea id="modal-problem" class="form-control" rows="3" placeholder="e.g. Flat tire or engine won't crank..."></textarea>
                 </div>
-                <button type="submit" class="btn-primary" style="width:100%; padding: 12px; font-size: 1.1rem;">
-                    🚨 Send Emergency Request
+                <button type="submit" class="btn btn-danger btn-full btn-lg">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Send Emergency Request
                 </button>
             </form>
             <div id="booking-success" style="display:none; text-align:center; padding: 2rem;">
-                <div style="font-size: 4rem; margin-bottom: 1rem;">✅</div>
-                <h3 style="color: #22c55e;">Help is on the way!</h3>
-                <p>Your emergency request has been sent. The garage will contact you shortly.</p>
-                <button type="button" onclick="closeBookingModal()" class="btn-secondary" style="margin-top: 1rem; padding: 10px 30px;">Close</button>
+                <div style="font-size: 2.75rem; margin-bottom: 0.75rem; color: var(--accent-success);">
+                    <i class="fas fa-circle-check" aria-hidden="true"></i>
+                </div>
+                <h2 class="sos-success-title">Help Is On The Way</h2>
+                <p class="text-secondary">Your emergency request has been dispatched. The workshop will call your number shortly.</p>
+                <button type="button" onclick="closeBookingModal()" class="btn btn-secondary mt-3">Close</button>
             </div>
         </div>
     </div>
@@ -95,5 +104,5 @@
 
 {% block extra_js %}
 <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_key }}&callback=initMap" async defer></script>
-<script src="{{ url_for('static', filename='js/sos.js', v='4') }}"></script>
+<script src="{{ url_for('static', filename='js/sos.js', v='6') }}"></script>
 {% endblock %}

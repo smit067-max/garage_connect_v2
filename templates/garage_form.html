@@ -1,77 +1,86 @@
 {% extends 'base.html' %}
 {% block title %}Register Your Garage{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="page-header">
-        <h2>Register Your Garage</h2>
+<div class="container" style="max-width: 780px;">
+    <div class="page-header mb-4">
+        <div>
+            <h1>Register Your Garage</h1>
+            <p class="text-secondary mb-0">Submit your workshop details for admin verification and live marketplace listing.</p>
+        </div>
     </div>
-    <div class="card">
+
+    <div class="card p-4">
         <form action="{{ url_for('register_garage') }}" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            
+
             <div class="form-group">
-                <label>Garage Name</label>
-                <input type="text" name="name" class="form-control" required>
+                <label for="garage-name" class="form-label">Garage Name</label>
+                <input id="garage-name" type="text" name="name" class="form-control" placeholder="e.g. Thakur Motors & Alignment" required>
             </div>
-            
+
             <div class="form-group">
-                <label>Address</label>
-                <textarea name="address" class="form-control" rows="2" required></textarea>
+                <label for="garage-address" class="form-label">Address</label>
+                <textarea id="garage-address" name="address" class="form-control" rows="2" placeholder="Street, landmark, highway road" required></textarea>
             </div>
-            
-            <div class="form-group">
-                <label>City</label>
-                <select name="city" class="form-control" required>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Gurugram">Gurugram</option>
-                    <option value="Bangalore">Bangalore</option>
-                    <option value="Mumbai">Mumbai</option>
-                    <option value="Pune">Pune</option>
-                    <option value="Hyderabad">Hyderabad</option>
-                    <option value="Chennai">Chennai</option>
-                    <option value="Kolkata">Kolkata</option>
-                    <option value="Jaipur">Jaipur</option>
-                    <option value="Ahmedabad">Ahmedabad</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label>Phone Number</label>
-                <input type="tel" name="phone" class="form-control" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Services Offered</label>
-                <div class="grid-3">
-                    <label><input type="checkbox" name="services" value="Oil Change"> Oil Change</label>
-                    <label><input type="checkbox" name="services" value="Brake Repair"> Brake Repair</label>
-                    <label><input type="checkbox" name="services" value="Battery Replacement"> Battery Replacement</label>
-                    <label><input type="checkbox" name="services" value="AC Repair"> AC Repair</label>
-                    <label><input type="checkbox" name="services" value="Engine Repair"> Engine Repair</label>
-                    <label><input type="checkbox" name="services" value="Clutch Repair"> Clutch Repair</label>
-                    <label><input type="checkbox" name="services" value="Suspension Repair"> Suspension Repair</label>
-                    <label><input type="checkbox" name="services" value="Electrical Repair"> Electrical Repair</label>
-                    <label><input type="checkbox" name="services" value="Tyre Replacement"> Tyre Replacement</label>
-                    <label><input type="checkbox" name="services" value="Body Repair"> Body Repair</label>
-                    <label><input type="checkbox" name="services" value="Transmission Repair"> Transmission Repair</label>
-                    <label><input type="checkbox" name="services" value="Radiator Repair"> Radiator Repair</label>
+
+            <div class="grid-2" style="gap: 1rem;">
+                <div class="form-group">
+                    <label for="garage-city" class="form-label">City</label>
+                    <select id="garage-city" name="city" class="form-control" required>
+                        <option value="" disabled selected>Select your city...</option>
+                        <option value="Ahmedabad">Ahmedabad</option>
+                        <option value="Bengaluru">Bengaluru</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Gurugram">Gurugram</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Jaipur">Jaipur</option>
+                        <option value="Kolkata">Kolkata</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Surat">Surat</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="garage-phone" class="form-label">Phone Number</label>
+                    <input id="garage-phone" type="tel" name="phone" class="form-control" placeholder="+91 9876543210" required>
                 </div>
             </div>
-            
-            <div class="form-group grid-2">
-                <div>
-                    <label>Open Time</label>
-                    <input type="time" name="open_time" class="form-control" required>
-                </div>
-                <div>
-                    <label>Close Time</label>
-                    <input type="time" name="close_time" class="form-control" required>
+
+            <div class="form-group">
+                <span class="form-label d-block mb-2">Services Offered</span>
+                <div class="grid-3 panel-inset" style="gap: 0.75rem;">
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Oil Change" style="accent-color: var(--accent-primary);"> Oil Change</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Brake Repair" style="accent-color: var(--accent-primary);"> Brake Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Battery Replacement" style="accent-color: var(--accent-primary);"> Battery Replacement</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="AC Repair" style="accent-color: var(--accent-primary);"> AC Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Engine Repair" style="accent-color: var(--accent-primary);"> Engine Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Clutch Repair" style="accent-color: var(--accent-primary);"> Clutch Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Suspension Repair" style="accent-color: var(--accent-primary);"> Suspension Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Electrical Repair" style="accent-color: var(--accent-primary);"> Electrical Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Tyre Replacement" style="accent-color: var(--accent-primary);"> Tyre Replacement</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Body Repair" style="accent-color: var(--accent-primary);"> Body Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Transmission Repair" style="accent-color: var(--accent-primary);"> Transmission Repair</label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;"><input type="checkbox" name="services" value="Radiator Repair" style="accent-color: var(--accent-primary);"> Radiator Repair</label>
                 </div>
             </div>
-            
-            <button type="submit" class="btn btn-primary btn-full">Submit for Approval</button>
-            <p class="form-text text-muted" style="margin-top: 10px;">Note: Your garage will be reviewed by admin before appearing on the platform.</p>
+
+            <div class="grid-2 mb-4" style="gap: 1rem;">
+                <div class="form-group mb-0">
+                    <label for="open-time" class="form-label">Open Time</label>
+                    <input id="open-time" type="time" name="open_time" class="form-control" required>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="close-time" class="form-label">Close Time</label>
+                    <input id="close-time" type="time" name="close_time" class="form-control" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg">Submit Workshop for Approval</button>
+            <p class="text-muted text-sm text-center mt-3 mb-0">Your garage appears in public search and SOS listings after administrator verification.</p>
         </form>
     </div>
 </div>

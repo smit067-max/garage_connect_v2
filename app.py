@@ -64,7 +64,17 @@ def initialize():
 # ----------------- PUBLIC ROUTES -----------------
 @app.route('/')
 def index():
-    return render_template('index.html')
+    garage_count = mongo.db.garages.count_documents({'is_approved': True})
+    city_count = len([c for c in mongo.db.garages.distinct('city', {'is_approved': True}) if c])
+    booking_count = mongo.db.bookings.count_documents({'status': 'Completed'})
+    brain_stats = agent_brain.get_brain_overview(mongo.db)
+    return render_template(
+        'index.html',
+        garage_count=garage_count,
+        city_count=city_count,
+        booking_count=booking_count,
+        brain_stats=brain_stats,
+    )
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():

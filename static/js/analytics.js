@@ -2,18 +2,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Check if we are on the analytics page
     if (!document.getElementById('revenue-trend-chart')) return;
 
-    // Global Chart.js defaults
-    Chart.defaults.color = '#94a3b8'; // text-secondary
-    Chart.defaults.font.family = "'Inter', sans-serif";
-    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.9)'; // dark bg
-    Chart.defaults.plugins.tooltip.titleFont = { size: 14, family: "'Outfit', sans-serif" };
+    // Global Chart.js Obsidian Cockpit defaults
+    Chart.defaults.color = '#b9c2d0';
+    Chart.defaults.font.family = "'Manrope', sans-serif";
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0d1016';
+    Chart.defaults.plugins.tooltip.titleFont = { size: 13, family: "'Unbounded', sans-serif" };
     Chart.defaults.plugins.tooltip.padding = 12;
-    Chart.defaults.plugins.tooltip.cornerRadius = 8;
-    
+    Chart.defaults.plugins.tooltip.cornerRadius = 12;
+
     const chartColors = [
-        '#f97316', '#06b6d4', '#22c55e', '#a855f7', 
-        '#ec4899', '#eab308', '#3b82f6', '#14b8a6', 
-        '#f43f5e', '#8b5cf6', '#10b981', '#f59e0b'
+        '#ff7324', '#4ade80', '#60a5fa', '#fbbf24',
+        '#f87171', '#ff8b47', '#38bdf8', '#a3e635',
+        '#d5dce6', '#97a3b6', '#f59e0b', '#22c55e'
     ];
 
     // Store chart instances to destroy them before re-rendering
@@ -61,13 +61,13 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             renderKPIs(kpis);
 
-            // Update extra KPI cards
-            const avgJobEl = document.getElementById('kpi-avg-job');
-            if (avgJobEl) avgJobEl.innerText = '₹' + Math.round(raw.kpi.avg_job_value || 0).toLocaleString();
-            const repeatEl = document.getElementById('kpi-repeat');
-            if (repeatEl) repeatEl.innerText = Math.round(raw.kpi.repeat_customer_pct || 0) + '%';
-            const ratingEl = document.getElementById('kpi-rating');
-            if (ratingEl) ratingEl.innerText = (raw.kpi.avg_rating || 0).toFixed(1);
+            // Update extra KPI cards without wiping label/icon nodes
+            const avgJobValEl = document.querySelector('#kpi-avg-job .kpi-value');
+            if (avgJobValEl) avgJobValEl.innerText = '₹' + Math.round(raw.kpi.avg_job_value || 0).toLocaleString();
+            const repeatValEl = document.querySelector('#kpi-repeat .kpi-value');
+            if (repeatValEl) repeatValEl.innerText = Math.round(raw.kpi.repeat_customer_pct || 0) + '%';
+            const ratingValEl = document.querySelector('#kpi-rating .kpi-value');
+            if (ratingValEl) ratingValEl.innerText = (raw.kpi.avg_rating || 0).toFixed(1);
 
             // Revenue Trend
             const revTrend = raw.revenue_trend || [];
@@ -162,13 +162,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     label: 'Revenue',
                     data: data.revenue,
-                    borderColor: '#f97316',
+                    borderColor: '#ff7324',
                     backgroundColor: gradient,
                     borderWidth: 3,
                     fill: true,
-                    tension: 0.4, // Smooth curve
-                    pointBackgroundColor: '#0f172a',
-                    pointBorderColor: '#f97316',
+                    tension: 0.4,
+                    pointBackgroundColor: '#090b0f',
+                    pointBorderColor: '#ff7324',
                     pointBorderWidth: 2,
                     pointRadius: 4,
                     pointHoverRadius: 6
@@ -209,18 +209,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     {
                         label: 'Revenue',
                         data: data.revenue,
-                        borderColor: '#f97316',
+                        borderColor: '#ff7324',
                         backgroundColor: 'transparent',
                         borderWidth: 2,
-                        tension: 0.4
+                        tension: 0.35
                     },
                     {
                         label: 'Profit',
                         data: data.profit,
-                        borderColor: '#06b6d4', // teal
+                        borderColor: '#4ade80',
                         backgroundColor: 'transparent',
                         borderWidth: 2,
-                        tension: 0.4,
+                        tension: 0.35,
                         borderDash: [5, 5]
                     }
                 ]
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     label: 'Revenue',
                     data: data.revenue,
-                    backgroundColor: 'rgba(6, 182, 212, 0.8)', // teal
+                    backgroundColor: '#ff7324',
                     borderRadius: 4
                 }]
             },
@@ -342,18 +342,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     {
                         label: 'New Customers',
                         data: data.new,
-                        borderColor: '#22c55e',
-                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        borderColor: '#4ade80',
+                        backgroundColor: 'rgba(74, 222, 128, 0.2)',
                         fill: true,
-                        tension: 0.4
+                        tension: 0.35
                     },
                     {
                         label: 'Returning',
                         data: data.returning,
-                        borderColor: '#a855f7',
-                        backgroundColor: 'rgba(168, 85, 247, 0.2)',
+                        borderColor: '#60a5fa',
+                        backgroundColor: 'rgba(96, 165, 250, 0.2)',
                         fill: true,
-                        tension: 0.4
+                        tension: 0.35
                     }
                 ]
             },
